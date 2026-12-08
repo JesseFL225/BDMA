@@ -1,81 +1,183 @@
-# Stateless, point-in-time history from the frozen selected archive.
-# Input must not include 2025 outcomes. No current/simultaneous/future event is used.
+# Step 11: history features (functions)
+# Builds "point-in-time" history features for every disruption: what was
+# known about earlier disruptions at the moment this one started. A feature
+# may only use disruptions that started before it, and durations only of
+# disruptions that had already ENDED before it started. The input must not
+# contain 2025 outcomes.
+# Sourced by validate_history.R, which run_history_regression.R sources.
+
 source("moddeling/02_voorbereiding/prepare_data.R")
-strictly_before <- function(t, sorted) {
-  p <- findInterval(t, sorted)
-  while (p > 0L && sorted[p] >= t) p <- p - 1L
-  p
+
+# moment:       a time in seconds.
+# sorted_times: times in increasing order.
+# Returns the number of sorted_times that are strictly earlier than moment.
+strictly_before <- function(moment, sorted_times) {
+  position <- findInterval(moment, sorted_times)
+  # findInterval also counts equal times; step back over them.
+  while (position > 0L && sorted_times[position] >= moment) position <- position - 1L
+  return(position)
 }
+
+# events: one row per disruption with rdt_id, start_time, end_time,
+#         duration_minutes, rdt_lines_id and cause_group.
 make_history_features <- function(events) {
-  required <- c("rdt_id", "start_time", "end_time", "duration_minutes", "rdt_lines_id", "cause_group")
-  stopifnot(all(required %in% names(events)), !anyDuplicated(events$rdt_id))
-  st <- as.numeric(parse_utc(events$start_time)); en <- as.numeric(parse_utc(events$end_time))
+  required_columns <- c(
+    "rdt_id", "start_time", "end_time", "duration_minutes", "rdt_lines_id", "cause_group"
+  )
+  stopifnot(all(required_columns %in% names(events)), !anyDuplicated(events$rdt_id))
+
+  start_seconds <- as.numeric(parse_utc(events$start_time))
+  end_seconds <- as.numeric(parse_utc(events$end_time))
   duration <- as.numeric(events$duration_minutes)
-  stopifnot(all(is.finite(st)), all(is.finite(en)), all(en > st), all(is.finite(duration)), all(duration > 0))
+  stopifnot(
+    all(is.finite(start_seconds)), all(is.finite(end_seconds)), all(end_seconds > start_seconds),
+    all(is.finite(duration)), all(duration > 0)
+  )
+
   routes <- list_tokens(events$rdt_lines_id)
-  # Route/cause values are archived values: these remain retrospective features.
-  route_map <- split(rep(seq_len(nrow(events)), lengths(routes)), unlist(routes))
+  # Route and cause are the stored (archived) values, so these features stay retrospective.
+  disruptions_per_route <- split(rep(seq_len(nrow(events)), lengths(routes)), unlist(routes))
   causes <- ifelse(is.na(events$cause_group), "__MISSING__", events$cause_group)
-  cause_map <- split(seq_len(nrow(events)), causes)
-  starts <- sort(st); ends_order <- order(en); ends <- en[ends_order]
-  rows <- vector("list", nrow(events))
-  audit <- vector("list", nrow(events))
-  for (i in seq_len(nrow(events))) {
-    now <- st[i]; day <- 86400
-    past <- strictly_before(now, starts)
-    global24 <- past - strictly_before(now - day, starts)
-    global7 <- past - strictly_before(now - 7 * day, starts)
-    end_hi <- strictly_before(now, ends); end_lo <- strictly_before(now - 90 * day, ends)
-    completed <- if (end_hi > end_lo) ends_order[seq.int(end_lo + 1L, end_hi)] else integer()
-    route_ids <- unique(unlist(route_map[routes[[i]]], use.names = FALSE))
-    route_past <- route_ids[st[route_ids] < now]
-    route_done <- route_past[en[route_past] < now & en[route_past] >= now - 90 * day]
-    cause_ids <- cause_map[[causes[i]]]
-    cause_done <- cause_ids[st[cause_ids] < now & en[cause_ids] < now & en[cause_ids] >= now - 90 * day]
-    med <- function(ids) if (length(ids)) median(duration[ids]) else NA_real_
-    rows[[i]] <- data.frame(hist_network_starts_24h = global24, hist_network_starts_7d = global7,
-      hist_global_completed_90d = length(completed), hist_global_median_90d = med(completed),
-      hist_route_starts_7d = sum(st[route_past] >= now - 7 * day),
-      hist_route_starts_30d = sum(st[route_past] >= now - 30 * day),
-      hist_route_completed_90d = length(route_done), hist_route_median_90d = med(route_done),
-      hist_cause_completed_90d = length(cause_done), hist_cause_median_90d = med(cause_done))
-    used <- unique(c(completed, route_done, cause_done))
-    audit[[i]] <- data.frame(rdt_id = events$rdt_id[i],
-      no_self_or_future_outcome = !i %in% used && all(en[used] < now) && all(st[used] < now),
-      no_self_or_simultaneous_route_start = !i %in% route_past && all(st[route_past] < now))
+  disruptions_per_cause <- split(seq_len(nrow(events)), causes)
+
+  sorted_starts <- sort(start_seconds)
+  end_order <- order(end_seconds)
+  sorted_ends <- end_seconds[end_order]
+  feature_rows <- vector("list", nrow(events))
+  audit_rows <- vector("list", nrow(events))
+
+  for (row in seq_len(nrow(events))) {
+    now <- start_seconds[row]
+    one_day <- 86400
+    starts_before_now <- strictly_before(now, sorted_starts)
+    network_starts_24h <- starts_before_now - strictly_before(now - one_day, sorted_starts)
+    network_starts_7d <- starts_before_now - strictly_before(now - 7 * one_day, sorted_starts)
+
+    # Disruptions on the whole network that ended in the 90 days before now.
+    last_end_index <- strictly_before(now, sorted_ends)
+    first_end_index <- strictly_before(now - 90 * one_day, sorted_ends)
+    completed_90d <- if (last_end_index > first_end_index) {
+      end_order[seq.int(first_end_index + 1L, last_end_index)]
+    } else {
+      integer()
+    }
+
+    # Earlier disruptions on the same routes, and those that already ended.
+    same_route <- unique(unlist(disruptions_per_route[routes[[row]]], use.names = FALSE))
+    route_started_before <- same_route[start_seconds[same_route] < now]
+    route_completed_90d <- route_started_before[
+      end_seconds[route_started_before] < now &
+        end_seconds[route_started_before] >= now - 90 * one_day
+    ]
+
+    # Earlier disruptions in the same cause group that already ended.
+    same_cause <- disruptions_per_cause[[causes[row]]]
+    cause_completed_90d <- same_cause[
+      start_seconds[same_cause] < now &
+        end_seconds[same_cause] < now &
+        end_seconds[same_cause] >= now - 90 * one_day
+    ]
+
+    median_or_missing <- function(disruption_indices) {
+      if (length(disruption_indices)) median(duration[disruption_indices]) else NA_real_
+    }
+    feature_rows[[row]] <- data.frame(
+      hist_network_starts_24h = network_starts_24h,
+      hist_network_starts_7d = network_starts_7d,
+      hist_global_completed_90d = length(completed_90d),
+      hist_global_median_90d = median_or_missing(completed_90d),
+      hist_route_starts_7d = sum(start_seconds[route_started_before] >= now - 7 * one_day),
+      hist_route_starts_30d = sum(start_seconds[route_started_before] >= now - 30 * one_day),
+      hist_route_completed_90d = length(route_completed_90d),
+      hist_route_median_90d = median_or_missing(route_completed_90d),
+      hist_cause_completed_90d = length(cause_completed_90d),
+      hist_cause_median_90d = median_or_missing(cause_completed_90d)
+    )
+
+    # Audit: no feature may use this disruption itself or anything later.
+    used_disruptions <- unique(c(completed_90d, route_completed_90d, cause_completed_90d))
+    audit_rows[[row]] <- data.frame(
+      rdt_id = events$rdt_id[row],
+      no_self_or_future_outcome = !row %in% used_disruptions &&
+        all(end_seconds[used_disruptions] < now) &&
+        all(start_seconds[used_disruptions] < now),
+      no_self_or_simultaneous_route_start = !row %in% route_started_before &&
+        all(start_seconds[route_started_before] < now)
+    )
   }
-  values <- do.call(rbind, rows)
-  for (name in grep("median", names(values), value = TRUE))
-    values[[paste0(name, "_missing")]] <- as.integer(is.na(values[[name]]))
-  list(ids = as.character(events$rdt_id), values = values, checks = do.call(rbind, audit))
+
+  feature_values <- do.call(rbind, feature_rows)
+  for (column_name in grep("median", names(feature_values), value = TRUE)) {
+    feature_values[[paste0(column_name, "_missing")]] <- as.integer(is.na(feature_values[[column_name]]))
+  }
+  history <- list(
+    ids = as.character(events$rdt_id),
+    values = feature_values,
+    checks = do.call(rbind, audit_rows)
+  )
+  return(history)
 }
+
 read_development_history <- function(path = "data/disruptions_2011_2025_clean.csv") {
+  # Read only the columns needed; the outcome columns are read separately and
+  # only for 2011-2024, so no 2025 outcome is imported.
   header <- names(read.csv(path, nrows = 0))
-  cc <- setNames(rep("NULL", length(header)), header)
-  cc[c("rdt_id", "start_time", "rdt_lines_id", "cause_group")] <- "character"
-  meta <- read.csv(path, colClasses = cc, na.strings = c("", "NA"))
-  year <- as.integer(format(parse_utc(meta$start_time), "%Y", tz = "Europe/Amsterdam"))
-  rows <- which(year <= 2024)
-  # Same selective reader as Mart; outcome columns of 2025 are not imported.
-  stopifnot(length(count.fields(path, sep = ",", quote = "\"", blank.lines.skip = FALSE)) == nrow(meta) + 1L)
-  outcomes <- read_selected_outcomes(path, rows, header)
-  events <- cbind(meta[rows, ], outcomes)
-  stopifnot(all(year[rows] <= 2024))
-  events
+  column_classes <- setNames(rep("NULL", length(header)), header)
+  column_classes[c("rdt_id", "start_time", "rdt_lines_id", "cause_group")] <- "character"
+  metadata <- read.csv(path, colClasses = column_classes, na.strings = c("", "NA"))
+  local_year <- as.integer(format(parse_utc(metadata$start_time), "%Y", tz = "Europe/Amsterdam"))
+  development_rows <- which(local_year <= 2024)
+  # Same selective reader as Step 02 (one CSV record per line is required).
+  stopifnot(length(count.fields(path, sep = ",", quote = "\"", blank.lines.skip = FALSE)) ==
+    nrow(metadata) + 1L)
+  outcomes <- read_selected_outcomes(path, development_rows, header)
+  events <- cbind(metadata[development_rows, ], outcomes)
+  stopifnot(all(local_year[development_rows] <= 2024))
+  return(events)
 }
+
+# prepared:    the result of prepare_data() for one fold or the final split.
+# history:     the result of make_history_features().
+# feature_set: "time_only" (network history only) or "archived_context" (all).
 augment_history <- function(prepared, history, feature_set) {
-  columns <- if (feature_set == "time_only") grep("^hist_network_|^hist_global_", names(history$values), value = TRUE) else names(history$values)
-  train <- history$values[match(prepared$train$ids, history$ids), columns, drop = FALSE]
-  validation <- history$values[match(prepared$validation$ids, history$ids), columns, drop = FALSE]
-  stopifnot(!anyNA(match(prepared$train$ids, history$ids)), !anyNA(match(prepared$validation$ids, history$ids)))
-  # Cold-start medians: training-fitted fallback; missingness remains explicit.
-  medians <- vapply(train, function(v) if (all(is.na(v))) 0 else median(v, na.rm = TRUE), numeric(1))
-  for (name in columns) {
-    train[[name]][is.na(train[[name]])] <- medians[[name]]
-    validation[[name]][is.na(validation[[name]])] <- medians[[name]]
+  history_columns <- if (feature_set == "time_only") {
+    grep("^hist_network_|^hist_global_", names(history$values), value = TRUE)
+  } else {
+    names(history$values)
   }
-  x <- cbind(prepared$train$X[[feature_set]], as.matrix(train))
-  v <- cbind(prepared$validation$X[[feature_set]], as.matrix(validation))
-  stopifnot(all(is.finite(x)), all(is.finite(v)), identical(colnames(x), colnames(v)))
-  list(train = x, validation = v, imputation = medians, columns = columns)
+  train_history <- history$values[
+    match(prepared$train$ids, history$ids), history_columns, drop = FALSE
+  ]
+  validation_history <- history$values[
+    match(prepared$validation$ids, history$ids), history_columns, drop = FALSE
+  ]
+  stopifnot(
+    !anyNA(match(prepared$train$ids, history$ids)),
+    !anyNA(match(prepared$validation$ids, history$ids))
+  )
+
+  # Missing medians (no earlier disruption yet) are imputed with the median of
+  # the training set; the missing-value indicator keeps the information.
+  training_medians <- vapply(train_history, function(column_values) {
+    if (all(is.na(column_values))) 0 else median(column_values, na.rm = TRUE)
+  }, numeric(1))
+  for (column_name in history_columns) {
+    train_history[[column_name]][is.na(train_history[[column_name]])] <- training_medians[[column_name]]
+    validation_history[[column_name]][is.na(validation_history[[column_name]])] <-
+      training_medians[[column_name]]
+  }
+  train_matrix <- cbind(prepared$train$X[[feature_set]], as.matrix(train_history))
+  validation_matrix <- cbind(prepared$validation$X[[feature_set]], as.matrix(validation_history))
+  stopifnot(
+    all(is.finite(train_matrix)),
+    all(is.finite(validation_matrix)),
+    identical(colnames(train_matrix), colnames(validation_matrix))
+  )
+  augmented <- list(
+    train = train_matrix,
+    validation = validation_matrix,
+    imputation = training_medians,
+    columns = history_columns
+  )
+  return(augmented)
 }

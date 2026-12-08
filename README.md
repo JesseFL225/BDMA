@@ -4,21 +4,20 @@ At the start of a train disruption we predict a probability distribution over 10
 ten-minute intervals (the last one: ≥ 1010 minutes). Data: Rijden de Treinen,
 2011–2025, 44,248 selected domestic disruptions.
 
-**Status (13 November 2026):** modelling completed and final test on 2025 done.
-The report, presentation and code submission still need to be finished.
+**Status (8 December 2026):** modelling completed, final test on 2025 done
+(13 November 2026) and report submitted (8 December 2026). The code is complete; the
+presentation follows.
 
 ## Start here
 
 | If you want to… | Read |
 |---|---|
+| Reproduce the report's tables, figures and numbers | [the steps below](#reproduce-the-report-step-by-step) |
 | Understand what we did, which decisions we took and why | [docs/PROCESS.md](docs/PROCESS.md) |
-| Get exact numbers, limitations and how to finish the report/slides | [docs/HANDOVER.md](docs/HANDOVER.md) |
-| **Write the report or the deck** (what to say per section, with ready figures and tables) | [moddeling/16_report_inputs/REPORT_INPUTS.md](moddeling/16_report_inputs/REPORT_INPUTS.md) |
-| Write report steps B2–B5 from a checklist, and see the status per section | [report/B2-B5_writing_guide.md](report/B2-B5_writing_guide.md), [report/README.md](report/README.md) |
+| Get exact numbers, limitations and the frozen model settings | [docs/HANDOVER.md](docs/HANDOVER.md) |
+| See every report table and figure, and the one script that makes them | [full_analysis.R](full_analysis.R), `full_analysis_output/` (file names start with the report label) |
 | See the review of the data preparation and the descriptive analysis behind report steps 2–4 | [descriptive data analysis/REVIEW_data_preparation.md](descriptive%20data%20analysis/REVIEW_data_preparation.md), `descriptive data analysis/clean_descriptive_analysis.R` |
-| Read the draft B5 wording | [moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md](moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md) |
 | Reproduce a step or understand the code | [moddeling/README.md](moddeling/README.md) |
-| Work on this project with an AI assistant (ChatGPT, Claude, Copilot…) | [AGENTS.md](AGENTS.md): rules, pitfalls, a map of every file, and which files to upload |
 
 ## Result in short (final test 2025, lower log loss is better)
 
@@ -35,39 +34,72 @@ the random forest, provided the cause is available at the first message.
 ## Folders
 
 ```
+full_analysis.R             the whole analysis in one script; writes full_analysis_output/
 data/                       raw and clean dataset (only Data Cleaning writes here)
 Data Cleaning/              raw → clean data, with a report per filter
 descriptive data analysis/  exploration of the raw data; review of the cleaning and descriptive
                             analysis of the clean data (report Figure 1 and Appendix F)
 moddeling/                  all modelling steps 01–16, each with README, code and output/
-report/                     writing guide for report steps B2–B5 and status per section
+                            (steps 12 and 14 are a README only)
 docs/                       process story and handover
 ```
 
-Some folder names are Dutch (e.g. `moddeling` = modelling, `foutanalyse` = error
-analysis). They were kept because scripts refer to them; see the glossary in AGENTS.md.
+Some folder names are Dutch: `moddeling` = modelling, `voorbereiding` = preparation,
+`evaluatie` = evaluation, `foutanalyse` = error analysis, `modelkeuze_en_test` = model
+choice and test, `regressie_experiment` = regression experiment, `historische_kenmerken`
+= historical features, `modelstrategie` = model strategy, `bronnenonderzoek` = source
+research, `koppelpilot` = linkage pilot. They were kept because scripts refer to them.
 
-## Quick start
+## Reproduce the report, step by step
 
-From this folder, with R 4.4 or newer:
+1. **Get the code and the data.** Download this repository (on GitHub:
+   *Code > Download ZIP*); the data are in the folder `data/`. The data come from the open
+   data page of Rijden de Treinen, https://www.rijdendetreinen.nl/open-data/treinstoringen
+   (licence CC BY 4.0), which offers one CSV file per year: `disruptions-2011.csv` to
+   `disruptions-2025.csv`. We stacked these 15 files into one table and added the column
+   `source_year` (the year of the file): that is `data/disruptions_2011_2025_raw.csv`
+   (62,540 records), the input of the analysis. The site refreshes its files every year,
+   so use the copy in `data/` to get exactly our numbers. `data/disruptions_2011_2025_clean.csv`
+   holds the 44,248 cleaned disruptions.
+2. **Install R and three packages.** R 4.3 or newer; then, once, in R:
+   `install.packages(c("glmnet", "ranger", "xgboost"))` (Matrix comes with R).
+3. **Open the repository folder as the working directory**, for example by opening
+   `Train-disruptions.Rproj` in RStudio.
+4. **Run the whole analysis:** `Rscript full_analysis.R` (or *Source* in RStudio). It takes
+   about 15 to 25 minutes, starts from the raw CSV and writes everything to
+   `full_analysis_output/`.
+5. **Compare with the report.** Every table and figure has a file named after its report
+   label in `full_analysis_output/`, for example `table_1_final_test_2025.csv` (Table 1),
+   `C1_validation_2024.csv` (Table C1) and `figure_E1_confusion_matrix_2025.png`
+   (Figure E1). Section 11 of the script prints the numbers that the report quotes in its
+   text and notes. Tables A1 and A2 (the data dictionary) are written by hand.
+6. **Optional check (about 1 minute):** `Rscript moddeling/run_all.R` verifies that the
+   code, data and saved predictions of the final test are unchanged and re-runs every
+   automated check. It needs Python 3 (standard library only) and trains no models.
 
-```sh
-Rscript moddeling/run_all.R   # ~45 s: checks everything and rebuilds all report figures/tables
-```
-
-It verifies that the code, data and models used for the final test are unchanged,
-re-runs every automated check (including the review checks of the clean data),
-re-verifies the saved predictions and regenerates `moddeling/16_report_inputs/output/`
-and `descriptive data analysis/clean_analysis_output/`. It trains no models.
-
-The full order and required packages are in [moddeling/README.md](moddeling/README.md).
-Do not re-run the final test (`final_test.R`): 2025 has been used once and stays that way.
+Good to know:
+- **Small differences on another computer.** The random forest and XGBoost results can
+  differ in the third decimal with other package versions or another operating system;
+  the baselines, logistic regression and survival models reproduce to four decimals. The
+  step folders and the final test ran on R 4.4.2 with ranger 0.18.0 and xgboost 3.2.1.1
+  (steps 02, 03, 04 and 07: R 4.5.2 with glmnet 4.1-10 and Matrix 1.7-4). The values in
+  the report are the saved ones in `full_analysis_output/`.
+- **The pilot of first NS messages** (Step 15, cited in report Steps 2, 5 and 6): section 11
+  counts its numbers from the saved results in `moddeling/15_koppelpilot/output/`.
+  Rerunning the pilot itself needs internet: `download.py` fetches 12 small files (about
+  172 KB) from the NDOV archive at trein.fwrite.org and records their SHA-256 hashes in
+  `download_manifest.json`; then run `pilot.py` and `report.py`.
+- **Do not re-run the final test** (`moddeling/09_modelkeuze_en_test/final_test.R`): 2025
+  has been used once. `full_analysis.R` repeats the final test inside the script, with the
+  model choice made on 2024; nothing is chosen or tuned on 2025.
+- The step folders in `moddeling/` are the original step-by-step record of the analysis;
+  [moddeling/README.md](moddeling/README.md) explains how to run them one by one.
 
 ## Team and source
 
-Jesse (data supply), Mart (exploration, target, shared preparation and evaluation,
-baselines, logistic regression), Oliver (cleaning, tree models, error analysis,
-experiments, survival, final test, source research), Max (review of the data
-preparation, descriptive analysis of the clean data).
+Team: Jesse Fleischmann, Max Lukas, Mart Spierings, Oliver Rubbens and Ruben Ezinga.
+Contributions to the code: Jesse (data supply), Mart (exploration, target, shared
+preparation and evaluation, baselines, logistic regression), Oliver (cleaning, tree
+models, error analysis, experiments, survival, final test, source research), Max (review
+of the data preparation, descriptive analysis of the clean data, code review).
 Data: [Rijden de Treinen](https://www.rijdendetreinen.nl/open-data/treinstoringen), CC BY 4.0.
-AI assistance was used for code, analysis and documentation.

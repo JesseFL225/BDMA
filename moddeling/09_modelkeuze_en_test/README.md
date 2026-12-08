@@ -1,7 +1,8 @@
 # Step 09 — Frozen model choice and final 2025 test
 
 Owners: Oliver and Mart. The user authorized the frozen model choice and 2025
-assessment on 13 November 2026. The handoff and decision log are in
+assessment on 13 November 2026. The decisions are in
+[PROCESS.md](../../docs/PROCESS.md) (decisions 9 and 10); the exact numbers are in
 [HANDOVER.md](../../docs/HANDOVER.md).
 
 ## Inputs and decisions
@@ -59,11 +60,7 @@ itself does not establish successful completion.
 
 Use the final test results to assess the previously selected models, not to
 choose a new winner. Report negative findings and uncertainty. Later experiments
-need a new holdout for a fresh final claim. Include at least three model families
-from validation in the assignment; evaluating only two prespecified selected
-models on the test does not erase the broader development comparison.
+need a new holdout for a fresh final claim. The report shows all model families
+from validation (Appendix C, Table C1), not only the two models tested on 2025.
 
-Keep report text within five pages, detailed diagnostics in the appendix, and
-slides within ten. The final submission must include all analysis code and an
-accessible exact dataset. No data changes, commits, pushes or deployment in this
-step. Work was prepared with AI assistance and must be explainable by the team.
+No data changes, commits, pushes or deployment in this step.

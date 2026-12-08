@@ -5,27 +5,29 @@ choice was changed; this step only reads saved results.
 
 ## What is here
 
-- **[REPORT_INPUTS.md](REPORT_INPUTS.md): start here if you write the report or deck.**
-  Per assignment component: what to write, which numbers, which figure or table.
-- `make_report_inputs.R`: builds every report table and figure from saved outputs, in
-  report order. It also re-computes the final-test log loss and Brier scores from the raw
+- `make_report_inputs.R`: builds tables and figures from the saved outputs of the steps.
+  Three of its figures are in the report (see the table below); `full_analysis.R` in the
+  repository root makes the other report tables and figures. It also re-computes the final-test log loss and Brier scores from the raw
   saved predictions and checks they match Step 09 exactly (18 checks, `output/checks.csv`).
 - `output/`: figures (`fig1`–`fig6`, PNG, 200 dpi) and tables (`table1`–`table5`, CSV).
 
-| File | Report section | Shows |
+| File | In the report | Shows |
 |---|---|---|
-| `table1_feature_dictionary.csv` | 2 Data description | Every feature group, its source column, meaning, and whether it is known at onset |
-| `fig1_duration_distribution.png` | 4 Descriptives | Duration distribution in the 10-minute target classes |
-| `fig2_yearly_shift.png` | 4 Descriptives | The 2017 break: share kept and median duration per year |
-| `table2_cause_groups.csv` | 4 Descriptives | Size and duration per cause group |
-| `table3_validation_models.csv`, `fig3_validation_comparison.png` | 5 Modelling | All 6 model families × 2 scenarios on 2024, as gain over the baseline |
-| `table4_test_results.csv`, `fig4_test_gain_over_baseline.png` | 5 Modelling | Final test 2025 with bootstrap intervals and intuitive translation |
-| `table5_test_decision_level.csv`, `fig5_information_vs_algorithm.png` | 5–6 | Brier and AUC for "ends before 30/60/120 min" |
-| `fig6_calibration_60min.png` | 5 Modelling | Are the predicted probabilities honest? |
+| `table1_feature_dictionary.csv` | Earlier wording of Table A1 | Every feature group, its source column, meaning, and whether it is known at onset |
+| `fig1_duration_distribution.png` | Not used (Figure 1 comes from `descriptive data analysis/`) | Duration distribution in the 10-minute target classes |
+| `fig2_yearly_shift.png` | Not used (Figure F3 shows the 2017 break) | The 2017 break: share kept and median duration per year |
+| `table2_cause_groups.csv` | Feeds Table F1 | Size and duration per cause group |
+| `table3_validation_models.csv`, `fig3_validation_comparison.png` | Table C1, Figure C1 | All models and baselines of both scenarios on 2024 (12 rows), as gain over the baseline |
+| `table4_test_results.csv`, `fig4_test_gain_over_baseline.png` | Table 1, Figure D1 | Final test 2025 with bootstrap intervals and intuitive translation |
+| `table5_test_decision_level.csv`, `fig5_information_vs_algorithm.png` | Table D1, Figure 2 | Brier and AUC for "ends before 30/60/120 min" |
+| `fig6_calibration_60min.png` | Not used | Are the predicted probabilities honest? |
+
+The numbers the report quotes in its text and notes that no output table holds (pilot counts
+included) are computed and printed by section 11 of `full_analysis.R` in the repository root.
 
 ```sh
 Rscript moddeling/16_report_inputs/make_report_inputs.R   # < 1 minute, base R only
-Rscript moddeling/run_all.R                               # all checks + this step, ~40 s
+Rscript moddeling/run_all.R                               # all checks + this step, ~1 min
 ```
 
 ## New diagnostics added in this step
@@ -34,7 +36,7 @@ AUC and the spread of P(ends before T) were not computed before. They are comput
 the **saved** predictions of the **frozen** models and are labelled as additional
 evaluation, not model selection. They revealed that the time-only survival model barely
 ranks disruptions (AUC 0.57 at 60 min; most predictions between 50% and 60%), while the
-cause information lifts AUC to 0.76–0.78. That is why REPORT_INPUTS.md presents the
+cause information lifts AUC to 0.76–0.78. That is why the report (Step 5) presents the
 random forest (lowest validation log loss overall, i.e. the pre-specified rule) as the
 preferred model, conditional on the cause being known at the first message.
 

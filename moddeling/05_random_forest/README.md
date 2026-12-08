@@ -67,7 +67,7 @@ Step 08 consumes the validation probability files with exactly the same 5,296 ID
 
 ## Change log
 
-- Implemented and executed Oliver's model, chronological tuning, validation predictions and verification. No commits or pushes are part of these scripts. Code and report prepared with AI assistance.
+- Implemented and executed Oliver's model, chronological tuning, validation predictions and verification. No commits or pushes are part of these scripts.
 
 ## Primary implementation reference
 

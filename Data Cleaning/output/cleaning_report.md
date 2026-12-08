@@ -24,7 +24,7 @@ A row can match several rules. The table counts each row once, at the first rule
 
 ## Choices and limitations
 
-- This is a strict, reproducible analysis selection, not proof that every excluded record is wrong. The raw data are preserved; the clean CSV in data/ is rebuilt.
+- This is a strict, reproducible analysis selection, not proof that every excluded record is wrong. The raw data are preserved; the clean data are rebuilt from them on every run.
 - Maximum duration: 1440 minutes. Both the reported and the calculated duration must be within the limit. Long bridge damage, strikes and weather problems can be genuine incidents. This selection only predicts within the selected duration population; at onset you do not yet know whether a disruption will last longer than 24 hours. For deployment, also evaluate on all valid durations.
 - A duration difference above 1 minute leads to exclusion, not to an invented correction. This mainly removes early years and changes the population. See `yearly_retention.csv`, `yearly_profile.csv` and `threshold_sensitivity.csv`.
 - Domestic means: all standardised route endpoints are on the explicit Dutch list, and no foreign name is found in the location fields. A mixed domestic/international record is excluded entirely. This is a deliberate, conservative scope; it does not prove that the actual disruption was across the border.
@@ -41,7 +41,7 @@ A row can match several rules. The table counts each row once, at the first rule
 Rscript "Data Cleaning/clean_disruptions.R"
 ```
 
-Only base R is needed. Limits and lists are at the top of / in the script. The script checks totals, IDs, filters, target and the saved CSV. Outputs and data/disruptions_2011_2025_clean.csv are replaced when re-run; the raw source is not.
+Only base R is needed. Limits and lists are at the top of / in the script. The script checks totals, IDs, filters, target and the saved CSV. Outputs are replaced when re-run. data/disruptions_2011_2025_clean.csv is replaced only if the cleaned data differ from it by more than a tolerance of 1e-9, so a re-run on another machine keeps its hash; the raw source is never changed.
 
 Source definitions and limitations: https://www.rijdendetreinen.nl/open-data/treinstoringen
-Dataset attribution: Rijden de Treinen, CC BY 4.0. Cleaning script prepared with AI assistance.
+Dataset attribution: Rijden de Treinen, CC BY 4.0.

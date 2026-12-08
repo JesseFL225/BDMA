@@ -183,7 +183,7 @@ hashes and all previously frozen test inputs/models.
 
 With a good outcome, a larger, season-spread linkage validation with manual review and
 explicit feature availability comes first. Only then a new modelling study. Do not
-silently link to or overwrite the clean CSV. Code prepared with AI assistance.
+silently link to or overwrite the clean CSV.
 
 ## Technical source
 

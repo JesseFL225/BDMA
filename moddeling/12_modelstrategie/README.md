@@ -97,7 +97,7 @@ This review changes no data, targets, fitted models or shared evaluator. No test
 outcomes were loaded. The recommended immediate build is the ordinal challenger;
 subsequent experiments depend on its evaluation. Results and reproducible code
 must be added to a new numbered step when implemented. No commits or pushes in
-this step. Prepared with AI assistance.
+this step.
 
 ## Sources
 

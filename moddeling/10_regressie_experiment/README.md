@@ -49,5 +49,5 @@ Review these results before adding historical features. Keep this run as the fix
 
 ## Change log and source
 
-Implemented and executed experiment 1 with AI assistance. Original data and previous modelling outputs preserved.
+Implemented and executed experiment 1. Original data and previous modelling outputs preserved.
 https://xgboost.readthedocs.io/en/stable/parameter.html

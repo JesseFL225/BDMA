@@ -1,14 +1,13 @@
-# =============================================================================
 # BM04BIM Big Data Management and Analytics 2026-27 - Group Project, Part B
 # Predicting disruption duration on the Dutch rail network
-# =============================================================================
 #
 # Group 1: Ruben Ezinga, Jesse Fleischmann, Max Lukas, Mart Spierings,
 #          Oliver Rubbens
 #
 # This single file contains the complete analysis behind the Part B report,
-# from the raw Rijden de Treinen file to every table and figure in the report.
-# It runs top to bottom without manual steps.
+# from the raw Rijden de Treinen file to every result table and figure in the
+# report (the data dictionary of Appendix A is written by hand). It runs top to
+# bottom without manual steps.
 #
 # HOW TO RUN
 #   1. Open the repository folder (the folder that contains data/) as the
@@ -19,16 +18,22 @@
 #   Runtime is roughly 15 to 25 minutes on a laptop; most of it is model tuning.
 #   Run R in a UTF-8 locale (default on macOS), because station names contain
 #   accented characters.
+#   The saved outputs in full_analysis_output/ come from the team's computer.
+#   With other package versions or another operating system, the random forest
+#   and XGBoost results can differ in the third decimal; the other reported
+#   results repeat (see the versions note in README.md).
 #
 # INPUT
 #   data/disruptions_2011_2025_raw.csv   (62,540 records, 15 columns)
-#   Source: https://www.rijdendetreinen.nl/open-data/treinstoringen, CC BY 4.0
+#   Source: the yearly files disruptions-2011.csv to disruptions-2025.csv of
+#   https://www.rijdendetreinen.nl/open-data/treinstoringen (CC BY 4.0), stacked
+#   into one table with the column source_year (the year of the file).
 #
 # OUTPUT  (all written to full_analysis_output/)
 #   clean data, cleaning audit, descriptive tables, validation and test
 #   results, and all report figures. Nothing in data/ is changed.
 #
-# STRUCTURE (section numbers follow the report)
+# STRUCTURE (the report step or appendix of each section is on the right)
 #   0  Setup
 #   1  Data cleaning                         report Step 4, Appendix B
 #   2  Descriptive analysis                  report Step 4, Appendix F
@@ -37,26 +42,22 @@
 #   5  Evaluation measures                   report Step 5
 #   6  Models (baselines, logistic regression, random forest, XGBoost,
 #      discrete-time survival)               report Step 5
-#   7  Tuning on two forward folds           report Appendix C (Table C2)
+#   7  Tuning on two forward folds           report Step 5, Appendix C (Table C2)
 #   8  Validation on 2024                    report Step 5, Appendix C
-#   9  Model choice and final test on 2025   report Step 5, Appendix D and E
+#   9  Model choice and final test on 2025   report Step 5
 #   10 Report tables and figures             report Step 5, Appendices C to E
+#   11 Numbers in the text and notes of the report
+#                                            report Steps 2 to 6, Appendices E and F
 #
 # NOT IN THIS FILE
 #   Side experiments that did not make it into the report (predicting minutes
 #   directly, history features, an ordinal model proposal) and the linkage pilot
-#   of first NS messages (Python, 40 disruptions, cited in Steps 5 and 6) are in
-#   the repository under moddeling/ (folders 10, 11, 12 and 15).
-#
-# AI USE
-#   AI assistants supported coding and documentation. The group reviewed every
-#   step and can explain every result.
-# =============================================================================
+#   of first NS messages (Python, 40 disruptions, cited in Steps 2, 5 and 6) are
+#   in the repository under moddeling/ (folders 10, 11, 12 and 15). Section 11.6
+#   counts the pilot numbers of the report from the pilot's saved results.
 
 
-# =============================================================================
-# 0. SETUP
-# =============================================================================
+# 0. Setup
 
 required_packages <- c("glmnet", "ranger", "xgboost", "Matrix")
 missing_packages <- required_packages[!vapply(required_packages, requireNamespace,
@@ -78,17 +79,16 @@ VALIDATION_YEAR <- 2024L
 TEST_YEAR <- 2025L
 
 # Small helpers used throughout the file.
-save_table <- function(table, file_name) {
-  write.csv(table, file.path(OUTPUT_DIR, file_name), row.names = FALSE, na = "NA",
+save_table <- function(output_table, file_name) {
+  write.csv(output_table, file.path(OUTPUT_DIR, file_name), row.names = FALSE, na = "NA",
             fileEncoding = "UTF-8")
 }
-print_section <- function(title) cat("\n=====", title, "=====\n")
+print_section <- function(section_title) cat("\n=====", section_title, "=====\n")
 run_started_at <- Sys.time()
 
 
-# =============================================================================
-# 1. DATA CLEANING  (report Step 4 "Preparation of the data", Appendix B)
-# =============================================================================
+# 1. Data cleaning
+# Report Step 4 "Preparation of the data", Appendix B.
 # Twelve rules are applied in a fixed order. A record is excluded at the first
 # rule it fails; doubtful records are excluded, never corrected with an
 # invented value. The raw file is never changed.
@@ -189,7 +189,8 @@ foreign_evidence <- vapply(seq_len(n_records), function(record_index) {
 }, character(1))
 
 # A route is unresolved if it is missing, not of the form "A - B", has an
-# endpoint on neither list, or its route ids do not match its route names.
+# endpoint on neither list, or its route ids are missing or differ in number
+# from its route names.
 is_unresolved_route <- vapply(seq_len(n_records), function(record_index) {
   routes <- route_lists[[record_index]]
   route_ids <- records$rdt_lines_id[record_index]
@@ -297,8 +298,11 @@ clean_records$start_year <- start_year[is_kept]
 clean_records$start_month <- as.integer(format(start_time[is_kept], "%m", tz = TIMEZONE))
 clean_records$start_weekday <- as.integer(format(start_time[is_kept], "%u", tz = TIMEZONE))
 clean_records$start_hour <- as.integer(format(start_time[is_kept], "%H", tz = TIMEZONE))
+# long_disruption (longer than 60 minutes) is only kept so the clean file keeps its
+# columns: it is not the target and not a feature.
 clean_records$long_disruption <- as.integer(reported_duration[is_kept] > 60)
-# Missing stations and causes stay missing; we add indicators, we invent nothing.
+# Missing stations and causes stay missing and get an indicator; a missing cause
+# group joins the existing group "unknown" (report Step 4).
 clean_records$stations_missing <- is.na(clean_records$rdt_station_codes)
 clean_records$cause_missing <- is.na(clean_records$cause_nl)
 clean_records$cause_group[is.na(clean_records$cause_group)] <- "unknown"
@@ -349,9 +353,8 @@ print(cleaning_audit[, c("step", "description", "rows_removed_in_this_step", "ro
 cat("Kept", nrow(clean_records), "of", n_records, "records\n")
 
 
-# =============================================================================
-# 2. DESCRIPTIVE ANALYSIS  (report Step 4 "Descriptive analysis", Appendix F)
-# =============================================================================
+# 2. Descriptive analysis
+# Report Step 4 "Descriptive analysis", Appendix F.
 # Produces report Figure 1, Tables F1 to F3 and Figures F1 to F3.
 print_section("2. Descriptive analysis")
 
@@ -395,12 +398,13 @@ duration_by_cause <- data.frame(
   share_over_60_min_pct = round(cause_summary[, "share_over_60_pct"], 1),
   row.names = NULL)
 duration_by_cause <- duration_by_cause[order(duration_by_cause$disruptions, decreasing = TRUE), ]
-all_row <- summarise_duration(duration)
+all_disruptions_summary <- summarise_duration(duration)
 table_F1 <- rbind(duration_by_cause, data.frame(
   cause_group = "All disruptions", disruptions = number_of_disruptions,
-  share_of_disruptions_pct = 100, first_quartile_minutes = all_row[["first_quartile"]],
-  median_minutes = all_row[["median"]], third_quartile_minutes = all_row[["third_quartile"]],
-  share_over_60_min_pct = round(all_row[["share_over_60_pct"]], 1)))
+  share_of_disruptions_pct = 100, first_quartile_minutes = all_disruptions_summary[["first_quartile"]],
+  median_minutes = all_disruptions_summary[["median"]],
+  third_quartile_minutes = all_disruptions_summary[["third_quartile"]],
+  share_over_60_min_pct = round(all_disruptions_summary[["share_over_60_pct"]], 1)))
 stopifnot(sum(duration_by_cause$disruptions) == number_of_disruptions)
 save_table(table_F1, "F1_duration_by_cause_group.csv")
 print(table_F1, row.names = FALSE)
@@ -419,7 +423,7 @@ cat("Night starts (01:00-05:59):", round(mean(is_night_start) * 100, 1), "% of d
     round(share_over_60(duration[is_night_start]), 1), "% longer than 60 min\n")
 save_table(duration_by_hour, "duration_by_start_hour.csv")
 
-# 2.4 Entropy and information gain (course book, chapter 3).
+# 2.4 Entropy and information gain.
 # Entropy is 0 bits when all disruptions fall in one class and 1 bit when two
 # classes each hold half: entropy = -sum(p * log2(p)).
 entropy <- function(classes) {
@@ -486,20 +490,21 @@ save_table(table_F2, "F2_disruptions_per_year.csv")
 # Report Table F3 and Figure F3: before and from 2017. In 2017 the source changed
 # how disruptions are registered: NS announced them earlier, which added many
 # short ones, and before 2017 the reported duration was defined differently
-# (always shorter than end minus start). The duration check therefore removes
-# most 2011-2016 records, and the few that remain are mostly long infrastructure
-# disruptions without station information: a selection, not a typical sample.
-# This is why the time-only survival model is also trained on 2017-2023 (section 8).
+# (in most records shorter than end minus start). The duration check
+# therefore removes most 2011-2016 records, and the few that remain last much
+# longer, are more often infrastructure failures and have no station
+# information: a selection, not a typical sample. This is why the survival
+# model is also trained on 2017-2023 only (section 8).
 period_of <- function(years) ifelse(years <= 2016, "2011-2016", "2017-2025")
 table_F3 <- do.call(rbind, lapply(c("2011-2016", "2017-2025"), function(period) {
   in_years <- period_of(yearly_retention$year) == period
   kept <- disruptions[period_of(disruptions$start_year) == period, ]
-  raw_records <- sum(yearly_retention$raw_rows[in_years])
+  raw_record_count <- sum(yearly_retention$raw_rows[in_years])
   data.frame(period = period,
-             raw_records = raw_records,
+             raw_records = raw_record_count,
              removed_by_duration_check = sum(mismatch_by_year$removed_for_duration_mismatch[in_years]),
              clean_disruptions = nrow(kept),
-             kept_pct = round(100 * nrow(kept) / raw_records, 1),
+             kept_pct = round(100 * nrow(kept) / raw_record_count, 1),
              median_minutes = median(kept$duration_minutes),
              share_over_60_min_pct = round(share_over_60(kept$duration_minutes), 1),
              infrastructure_pct = round(mean(kept$cause_group == "infrastructure") * 100, 1),
@@ -513,10 +518,10 @@ print(table_F3, row.names = FALSE)
 
 # Figure F3: (A) what happens to the raw records of each year, (B) the median
 # duration of the disruptions that are kept. Dashed line = the 2017 change.
-removed_by_duration_check <- mismatch_by_year$removed_for_duration_mismatch
+removed_by_duration_check_per_year <- mismatch_by_year$removed_for_duration_mismatch
 record_counts <- rbind(kept = yearly_retention$clean_rows,
-                       duration_check = removed_by_duration_check,
-                       other_rules = yearly_retention$removed_rows - removed_by_duration_check)
+                       duration_check = removed_by_duration_check_per_year,
+                       other_rules = yearly_retention$removed_rows - removed_by_duration_check_per_year)
 png(file.path(OUTPUT_DIR, "figure_F3_before_and_from_2017.png"),
     width = 2600, height = 1000, res = 300, pointsize = 10)
 par(mfrow = c(1, 2), mar = c(4, 4.6, 2.6, 0.6), las = 1)
@@ -590,6 +595,7 @@ time_points <- 0:300
 share_still_going <- function(minutes) {
   vapply(time_points, function(limit) share_longer_than(minutes, limit), numeric(1))
 }
+# The four largest cause groups.
 shown_groups <- c("infrastructure", "accidents", "external", "rolling stock")
 group_colours <- c("darkmagenta", "darkgoldenrod", "darkgreen", "dodgerblue")  # colour-blind safe
 all_disruptions_curve <- share_still_going(duration)
@@ -611,6 +617,7 @@ lines(time_points, all_disruptions_curve, lwd = 2, lty = 2)
 for (group_index in seq_along(shown_groups)) {
   lines(time_points, group_curves[[group_index]], lwd = 2, col = group_colours[group_index])
 }
+# Legend from the highest to the lowest line at 60 minutes.
 legend_order <- order(value_at_60, decreasing = TRUE)
 legend("topright", title = "Still going after 60 minutes",
        legend = paste0(c(shown_groups, "all disruptions"), ": ",
@@ -657,9 +664,8 @@ mtext("narrow bars on the left: starts between 01:00 and 05:00",
 invisible(dev.off())
 
 
-# =============================================================================
-# 3. TARGET: 102 TEN-MINUTE DURATION CLASSES  (report Steps 1 and 3)
-# =============================================================================
+# 3. Target: 102 ten-minute duration classes
+# Report Steps 1 and 3.
 # Classes [0, 10), [10, 20), ..., [1000, 1010) and an open final class of
 # 1,010 minutes or more. The cut-off of the open class is chosen on the
 # TRAINING years only: the open class should be about as large as an average
@@ -679,7 +685,7 @@ cutoff_candidates <- do.call(rbind, lapply(candidate_cutoffs, function(cutoff) {
 # Smallest gap; in a tie the smaller cut-off (fewer classes).
 selected_cutoff <- cutoff_candidates$cutoff_minutes[
   order(cutoff_candidates$absolute_gap, cutoff_candidates$cutoff_minutes)[1]]
-stopifnot(selected_cutoff == 1010)
+stopifnot(selected_cutoff == 1010)   # the cut-off used in the report
 
 class_lower_bounds <- seq(0, selected_cutoff, by = 10)
 duration_classes <- data.frame(
@@ -701,9 +707,8 @@ stopifnot(identical(assign_duration_class(c(9, 10, 19, 20, 1009, 1010, 1440)),
 cat("Open class from", selected_cutoff, "minutes;", N_CLASSES, "classes\n")
 
 
-# =============================================================================
-# 4. FEATURE PREPARATION  (report Step 4 "Features and leakage", Appendix A)
-# =============================================================================
+# 4. Feature preparation
+# Report Step 4 "Features and leakage", Appendix A.
 # All features come from the clean table. End time, duration and the
 # statistical cause are never features. Everything that is learned (category
 # lists, medians, scaling, the 20 most frequent routes) is learned on the
@@ -780,6 +785,8 @@ fit_preprocessor <- function(raw_features, training_rows, feature_set, number_of
   }
   training_means <- vapply(training_data[numeric_columns], mean, numeric(1))
   training_sds <- vapply(training_data[numeric_columns], sd, numeric(1))
+  # A column that is constant in training (for example routes_missing) keeps
+  # standard deviation 1, so standardising does not divide by zero.
   training_sds[!is.finite(training_sds) | training_sds == 0] <- 1
   # The most frequent training routes (ties broken alphabetically).
   route_frequency <- table(unlist(raw_features$routes[training_rows], use.names = FALSE))
@@ -796,35 +803,41 @@ fit_preprocessor <- function(raw_features, training_rows, feature_set, number_of
 # one-hot categories, imputed and standardised numbers, route flags.
 apply_preprocessor <- function(raw_features, rows, preprocessor) {
   feature_data <- raw_features[[preprocessor$feature_set]][rows, , drop = FALSE]
-  model_matrix <- matrix(numeric(), nrow = length(rows), ncol = 0)
+  feature_matrix <- matrix(numeric(), nrow = length(rows), ncol = 0)
   for (column_name in names(preprocessor$categorical_levels)) {
     known_levels <- preprocessor$categorical_levels[[column_name]]
     values <- as.character(feature_data[[column_name]])
     values[is.na(values)] <- "__MISSING__"
     values[!values %in% known_levels] <- "__UNSEEN__"
-    one_hot <- outer(values, known_levels, "==") * 1
+    # model.matrix() silently drops a row whose value is not a level (an unseen
+    # hour, weekday or month), so stop if that ever happens.
+    stopifnot(all(values %in% known_levels))
+    # One-hot encoding with model.matrix(): one 0/1 column per level, in the
+    # fixed order of the training levels; matrix() keeps only the 0/1 values.
+    one_hot <- matrix(model.matrix(~ factor(values, levels = known_levels) - 1), nrow = length(values))
     colnames(one_hot) <- paste(column_name, make.names(known_levels, unique = TRUE), sep = "_")
-    model_matrix <- cbind(model_matrix, one_hot)
+    feature_matrix <- cbind(feature_matrix, one_hot)
   }
   for (column_name in preprocessor$numeric_columns) {
     values <- feature_data[[column_name]]
     values[is.na(values)] <- preprocessor$medians[[column_name]]
     standardised <- matrix((values - preprocessor$means[[column_name]]) / preprocessor$sds[[column_name]],
                            ncol = 1, dimnames = list(NULL, column_name))
-    model_matrix <- cbind(model_matrix, standardised)
+    feature_matrix <- cbind(feature_matrix, standardised)
   }
   for (route_id in preprocessor$top_routes) {
     route_flag <- matrix(vapply(raw_features$routes[rows], function(routes) as.numeric(route_id %in% routes),
                                 numeric(1)),
                          ncol = 1, dimnames = list(NULL, paste0("route_", make.names(route_id))))
-    model_matrix <- cbind(model_matrix, route_flag)
+    feature_matrix <- cbind(feature_matrix, route_flag)
   }
-  storage.mode(model_matrix) <- "double"
-  stopifnot(all(is.finite(model_matrix)), !anyDuplicated(colnames(model_matrix)))
-  model_matrix
+  storage.mode(feature_matrix) <- "double"
+  stopifnot(all(is.finite(feature_matrix)), !anyDuplicated(colnames(feature_matrix)))
+  feature_matrix
 }
 
-# Read the clean data once, with every column as text (as the models expect).
+# Read the clean data again, now with every column as text, as build_raw_features()
+# expects. All splits below use this one copy.
 model_data <- read.csv(CLEAN_DATA_PATH, colClasses = "character", na.strings = c("", "NA"))
 model_data_raw_features <- build_raw_features(model_data)
 model_data_start_utc <- parse_utc_time(model_data$start_time)
@@ -834,7 +847,7 @@ model_data_duration <- as.numeric(model_data$duration_minutes)
 
 # Build training, validation and test sets for a chronological split.
 # Test outcomes stay hidden (NA) unless include_test_outcomes = TRUE, which is
-# only used once, after the model choice is frozen (section 9).
+# used only in section 9, after the model choice is fixed.
 prepare_split <- function(train_years, validation_year, test_year = TEST_YEAR,
                           include_test_outcomes = FALSE) {
   stopifnot(max(train_years) < validation_year, validation_year < test_year)
@@ -845,7 +858,9 @@ prepare_split <- function(train_years, validation_year, test_year = TEST_YEAR,
   # A training disruption that was still going when the validation year began
   # would leak validation-time information: it is left out.
   validation_start <- as.POSIXct(sprintf("%d-01-01 00:00:00", validation_year), tz = TIMEZONE)
-  attr(validation_start, "tzone") <- "UTC"     # same moment, written in UTC like the end times
+  # Same moment, written in UTC like the end times, so that the comparison below
+  # gives no time-zone warning.
+  attr(validation_start, "tzone") <- "UTC"
   still_running_at_boundary <- split_label == "train" & model_data_end_utc >= validation_start
   split_label[still_running_at_boundary] <- "excluded_boundary"
 
@@ -880,9 +895,8 @@ prepare_split <- function(train_years, validation_year, test_year = TEST_YEAR,
 }
 
 
-# =============================================================================
-# 5. EVALUATION MEASURES  (report Step 5 "Training and evaluation")
-# =============================================================================
+# 5. Evaluation measures
+# Report Step 5 "Training and evaluation".
 # Every model returns a probability for each of the 102 classes. The primary
 # measure is log loss: the average of -log(probability given to the class that
 # occurred). It punishes a confident wrong forecast far more than an honest
@@ -940,7 +954,7 @@ evaluate_forecast <- function(probabilities, true_class_id, true_duration) {
                auc = compute_auc(probability_ends_before, ended_before))
   }))
 
-  summary <- data.frame(
+  forecast_summary <- data.frame(
     n = n_cases,
     log_loss = mean(log_loss_per_case),
     geometric_mean_probability_on_truth = exp(-mean(log_loss_per_case)),
@@ -951,7 +965,7 @@ evaluate_forecast <- function(probabilities, true_class_id, true_duration) {
     mean_finite_80pct_width_minutes = mean(range_width[is.finite(range_width)]),
     median_too_short = mean(median_column < true_column),
     median_too_long = mean(median_column > true_column))
-  list(summary = summary, thresholds = threshold_results,
+  list(summary = forecast_summary, thresholds = threshold_results,
        per_case = data.frame(log_loss = log_loss_per_case, rps = rps_per_case,
                              exact = class_offset == 0))
 }
@@ -972,9 +986,8 @@ bootstrap_by_day <- function(loss_difference, dates, n_resamples = 500) {
 }
 
 
-# =============================================================================
-# 6. MODELS  (report Step 5 "Models")
-# =============================================================================
+# 6. Models
+# Report Step 5 "Models".
 # Each model has a fit function and a predict function. Every predict function
 # returns a matrix of 102 class probabilities per disruption. No model may give
 # a class probability of exactly zero (log loss would be infinite), so each
@@ -1079,6 +1092,7 @@ fit_multiclass_xgboost <- function(features, class_id, setting) {
 }
 predict_multiclass_xgboost <- function(booster, features) {
   predicted <- predict(booster, xgboost::xgb.DMatrix(features, nthread = 2L))
+  # Older xgboost versions return one long vector instead of a matrix.
   if (is.null(dim(predicted))) predicted <- matrix(predicted, nrow = nrow(features), byrow = TRUE)
   unname(normalise_rows(pmax(predicted, PROBABILITY_FLOOR)))
 }
@@ -1086,10 +1100,11 @@ predict_multiclass_xgboost <- function(booster, features) {
 # 6.5 Discrete-time survival model.
 # Instead of 102 unordered classes, the model learns for each ten-minute
 # interval the chance that a disruption that is still going ends in that
-# interval (the "hazard"). Each disruption becomes one row per interval it
-# survived ("person-period" data): event = 1 in the interval where it ended,
-# 0 before. A binary XGBoost model learns the hazard from the features plus
-# the interval number. The hazards multiply into the full distribution:
+# interval (the "hazard"). Each disruption becomes one row per interval in
+# which it was still going at the start ("person-period" data): event = 1 in
+# the interval where it ended, 0 before. A binary XGBoost model learns the
+# hazard from the features plus the interval number. The hazards multiply into
+# the full distribution:
 #   P(ends in interval j) = hazard_j * product over earlier intervals (1 - hazard).
 
 # Person-period rows for disruptions with class columns 1..102.
@@ -1135,6 +1150,7 @@ fit_survival <- function(features, class_id, setting) {
                                 nrounds = setting$nrounds, verbose = 0)
   list(booster = booster, baseline_log_odds = baseline_log_odds)
 }
+# Predictions in batches of 300 disruptions, because each one expands to 101 rows.
 predict_survival <- function(model, features, batch_size = 300L) {
   probabilities <- matrix(NA_real_, nrow(features), N_CLASSES)
   for (batch_start in seq.int(1L, nrow(features), by = batch_size)) {
@@ -1169,9 +1185,8 @@ tree_models <- list(
 FEATURE_SETS <- c("time_only", "archived_context")
 
 
-# =============================================================================
-# 7. TUNING ON TWO FORWARD FOLDS  (report Step 5, Appendix C Table C2)
-# =============================================================================
+# 7. Tuning on two forward folds
+# Report Step 5, Appendix C (Table C2).
 # Every model is tuned on a small fixed grid with two forward folds:
 #   fold 1: train 2011-2021, predict 2022
 #   fold 2: train 2011-2022, predict 2023
@@ -1204,9 +1219,9 @@ for (last_training_year in c(2021L, 2022L)) {
 
     # Forest, multiclass XGBoost and survival: one fit per candidate.
     for (model_name in names(tree_models)) {
-      grid <- tuning_grids[[model_name]]
-      for (candidate_index in seq_len(nrow(grid))) {
-        setting <- grid[candidate_index, ]
+      tuning_grid <- tuning_grids[[model_name]]
+      for (candidate_index in seq_len(nrow(tuning_grid))) {
+        setting <- tuning_grid[candidate_index, ]
         fitted_model <- tree_models[[model_name]]$fit(training_features, fold$train$class_id, setting)
         fold_probabilities <- tree_models[[model_name]]$predict(fitted_model, fold_features)
         tuning_results <- rbind(tuning_results, data.frame(
@@ -1245,17 +1260,16 @@ selected_candidate <- function(model_name, feature_set) {
                               selected_settings$feature_set == feature_set]
 }
 selected_setting <- function(model_name, feature_set) {
-  grid <- tuning_grids[[model_name]]
-  grid[grid$candidate == selected_candidate(model_name, feature_set), ]
+  tuning_grid <- tuning_grids[[model_name]]
+  tuning_grid[tuning_grid$candidate == selected_candidate(model_name, feature_set), ]
 }
 selected_lambda <- function(feature_set) {
   as.numeric(sub("lambda_", "", selected_candidate("logistic_regression", feature_set)))
 }
 
 
-# =============================================================================
-# 8. VALIDATION ON 2024  (report Step 5 "Validation 2024", Appendix C)
-# =============================================================================
+# 8. Validation on 2024
+# Report Step 5 "Validation 2024", Appendix C.
 # All models are trained on 2011-2023 with their chosen setting and compared on
 # 2024. Because of the registration break in 2017 (report Step 2), the
 # survival model is also trained on 2017-2023 only, with the same setting.
@@ -1324,9 +1338,11 @@ validation_table <- do.call(rbind, lapply(names(validation_evaluations), functio
   data.frame(key = key, model = model_display_names[[key_parts[1]]], feature_set = key_parts[2],
              validation_evaluations[[key]]$summary)
 }))
+# Gain = log loss of the baseline of the same information scenario minus the model's.
 baseline_log_loss <- c(time_only = validation_table$log_loss[validation_table$key == "global_baseline.time_only"],
                        archived_context = validation_table$log_loss[validation_table$key == "cause_baseline.archived_context"])
 validation_table$gain_over_baseline <- baseline_log_loss[validation_table$feature_set] - validation_table$log_loss
+# Time-only first, then from the lowest log loss (the order of Table C1).
 validation_table <- validation_table[order(validation_table$feature_set != "time_only",
                                            validation_table$log_loss), ]
 table_C1 <- data.frame(information = validation_table$feature_set, model = validation_table$model,
@@ -1339,9 +1355,8 @@ save_table(table_C1, "C1_validation_2024.csv")
 print(table_C1, row.names = FALSE)
 
 
-# =============================================================================
-# 9. MODEL CHOICE AND FINAL TEST ON 2025  (report Step 5, Appendices D and E)
-# =============================================================================
+# 9. Model choice and final test on 2025
+# Report Step 5 "Final test 2025" and "Preferred model".
 # Rule fixed before the test: per information scenario, the model with the
 # lowest 2024 log loss. The two chosen models are NOT compared with each other,
 # because they use different information. Each is compared with a frequency
@@ -1397,9 +1412,8 @@ test_gains <- do.call(rbind, lapply(names(model_baseline_pairs), function(model_
 print(test_gains, row.names = FALSE)
 
 
-# =============================================================================
-# 10. REPORT TABLES AND FIGURES  (report Step 5, Appendices C, D and E)
-# =============================================================================
+# 10. Report tables and figures
+# Report Step 5, Appendices C, D and E.
 print_section("10. Report tables and figures")
 
 test_display_names <- c(global_baseline_since_2017 = "Frequency baseline (2017-2023)",
@@ -1412,21 +1426,21 @@ test_order <- names(test_display_names)
 
 # Report Table 1: final test on 2025.
 table_1 <- do.call(rbind, lapply(test_order, function(key) {
-  summary <- test_evaluations[[key]]$summary
+  test_summary <- test_evaluations[[key]]$summary
   gain_row <- test_gains[test_gains$model == key, ]
   data.frame(information = test_information[[key]], model = test_display_names[[key]],
-             log_loss = round(summary$log_loss, 4),
-             geometric_mean_probability_on_true_class = round(summary$geometric_mean_probability_on_truth, 4),
+             log_loss = round(test_summary$log_loss, 4),
+             geometric_mean_probability_on_true_class = round(test_summary$geometric_mean_probability_on_truth, 4),
              gain_over_baseline = if (nrow(gain_row)) round(gain_row$gain, 4) else NA,
              gain_95ci_low = if (nrow(gain_row)) round(gain_row$gain_95ci_low, 4) else NA,
              gain_95ci_high = if (nrow(gain_row)) round(gain_row$gain_95ci_high, 4) else NA,
-             exact_class = round(summary$exact_class, 3),
-             within_one_class = round(summary$within_one_class, 3),
-             rps = round(summary$rps, 5),
-             central80_coverage = round(summary$central80_coverage, 3),
-             mean_80pct_width_minutes = round(summary$mean_finite_80pct_width_minutes, 1),
-             median_forecast_too_short = round(summary$median_too_short, 3),
-             median_forecast_too_long = round(summary$median_too_long, 3))
+             exact_class = round(test_summary$exact_class, 3),
+             within_one_class = round(test_summary$within_one_class, 3),
+             rps = round(test_summary$rps, 5),
+             central80_coverage = round(test_summary$central80_coverage, 3),
+             mean_80pct_width_minutes = round(test_summary$mean_finite_80pct_width_minutes, 1),
+             median_forecast_too_short = round(test_summary$median_too_short, 3),
+             median_forecast_too_long = round(test_summary$median_too_long, 3))
 }))
 save_table(table_1, "table_1_final_test_2025.csv")
 print(table_1[, 1:9], row.names = FALSE)
@@ -1469,17 +1483,18 @@ open_figure <- function(file_name, width = 1800, height = 1050) {
 }
 format_number <- function(value, digits = 4) formatC(value, format = "f", digits = digits)
 
-# Figure C1: gain over the matched baseline on the validation year 2024.
+# Figure C1: gain over the baseline on the validation year 2024 (in validation
+# both baselines are trained on 2011-2023, also for the 2017-2023 survival models).
 open_figure("figure_C1_validation_gain_2024.png", width = 2000, height = 1050)
 par(mfrow = c(1, 2), mar = c(4.2, 10.5, 3.4, 1))
-draw_validation_panel <- function(feature_set, colour, title) {
+draw_validation_panel <- function(feature_set, colour, panel_title) {
   rows <- validation_table[validation_table$feature_set == feature_set &
                            !grepl("baseline", validation_table$key), ]
   rows <- rows[order(rows$gain_over_baseline), ]
   x_range <- c(min(0, rows$gain_over_baseline) - 0.008, max(rows$gain_over_baseline) + 0.010)
   positions <- seq_len(nrow(rows))
   plot(NA, xlim = x_range, ylim = c(0.5, nrow(rows) + 0.5), axes = FALSE,
-       xlab = "Gain over baseline (higher = better)", ylab = "", main = title)
+       xlab = "Gain over baseline (higher = better)", ylab = "", main = panel_title)
   abline(v = pretty(x_range), col = colour_grid); abline(v = 0, col = colour_axis, lwd = 1.5)
   segments(0, positions, rows$gain_over_baseline, positions, col = colour, lwd = 2)
   points(rows$gain_over_baseline, positions, pch = 21, bg = colour, col = "#fcfcfb", cex = 1.5, lwd = 1.5)
@@ -1520,14 +1535,15 @@ invisible(dev.off())
 # Knowing the cause moves the scores far more than the choice of model.
 open_figure("figure_2_information_vs_algorithm.png", width = 2000, height = 1100)
 par(mfrow = c(1, 2), mar = c(4.2, 4.6, 3.6, 1), oma = c(2.4, 0, 0, 0))
-draw_decision_panel <- function(measure, y_label, title, y_range, reference_line = NULL) {
+draw_decision_panel <- function(measure, y_label, panel_title, y_range, reference_line = NULL) {
   plot(NA, xlim = c(0.6, 3.4), ylim = y_range, axes = FALSE,
-       xlab = "Question: does the disruption end before ...", ylab = y_label, main = title)
+       xlab = "Question: does the disruption end before ...", ylab = y_label, main = panel_title)
   abline(h = pretty(y_range), col = colour_grid)
   if (!is.null(reference_line)) {
     abline(h = reference_line, col = colour_axis, lty = 2)
     text(1.5, reference_line, "0.5 = no ranking ability", adj = c(0.5, 1.6), cex = 0.7, col = colour_axis)
   }
+  # Shift the four forecasts sideways so that their points do not overlap.
   horizontal_offsets <- c(global_baseline_since_2017 = -0.18, survival_since_2017 = -0.06,
                           cause_baseline = 0.06, random_forest = 0.18)
   for (key in test_order) {
@@ -1542,6 +1558,7 @@ draw_decision_panel <- function(measure, y_label, title, y_range, reference_line
 draw_decision_panel("brier_score", "Brier score (lower = better)", "Prediction error", c(0.12, 0.26))
 draw_decision_panel("auc", "AUC (higher = better)", "Ranking short vs long disruptions",
                     c(0.45, 0.85), reference_line = 0.5)
+# An empty plot over the whole figure holds one shared legend below both panels.
 par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
 plot(0, 0, type = "n", axes = FALSE, xlab = "", ylab = "")
 legend("bottom", horiz = TRUE, bty = "n", cex = 0.72, pt.cex = 1.3, pt.lwd = 2, xpd = NA, inset = 0.005,
@@ -1585,10 +1602,11 @@ print(confusion_table, row.names = FALSE)
 
 open_figure("figure_E1_confusion_matrix_2025.png", width = 2000, height = 950)
 par(mfrow = c(1, 2), mar = c(4.2, 6.6, 3.4, 1))
-draw_confusion_panel <- function(counts, colour, title) {
+draw_confusion_panel <- function(counts, colour, panel_title) {
   row_share <- counts / rowSums(counts)   # share of each actual band
   plot(NA, xlim = c(0.5, 4.5), ylim = c(4.5, 0.5), xaxs = "i", yaxs = "i", axes = FALSE,
-       xlab = "Predicted band (highest probability)", ylab = "", main = title)
+       xlab = "Predicted band (highest probability)", ylab = "", main = panel_title)
+  # One square per cell; the darker the square, the larger its share of the row.
   for (actual in 1:4) for (predicted in 1:4) {
     share <- row_share[actual, predicted]
     rect(predicted - 0.5, actual - 0.5, predicted + 0.5, actual + 0.5,
@@ -1609,6 +1627,133 @@ draw_confusion_panel(confusion_matrices$random_forest, colour_context,
                      "Context: random forest (2011-2023)")
 invisible(dev.off())
 
+
+# 11. Numbers in the text and notes of the report
+# A few numbers in the text of the report, and in the notes under its tables and
+# figures, are not printed by sections 1 to 10. They are computed and printed
+# here, in the order of the report. Nothing here changes a model, the model
+# choice or an output file.
+print_section("11. Numbers in the text and notes of the report")
+
+# 11.1 Step 2 and the note under Figure F3: the records that the duration check
+# (rule 12) removes. Gap = reported duration minus (end time minus start time),
+# so a negative gap means that the reported duration is shorter.
+is_removed_by_duration_check <- first_exclusion_reason %in% "duration_mismatch"
+gap_of_removed_records <- duration_difference[is_removed_by_duration_check]
+cat("Removed by the duration check: median gap", median(gap_of_removed_records), "minutes;",
+    sum(gap_of_removed_records > 0), "of them have a longer reported duration\n")
+
+# Step 2: the newer cause "technisch onderzoek" (technical investigation) in the
+# training years.
+is_technical_investigation_in_training <- disruptions$cause_nl %in% "technisch onderzoek" &
+  disruptions$start_year %in% TRAINING_YEARS
+cat("'technisch onderzoek' in the training years 2011-2023:", sum(is_technical_investigation_in_training), "\n")
+
+# 11.2 Step 4: the raw records before 2017 have no station codes.
+is_raw_before_2017 <- source_year %in% 2011:2016
+cat("Raw records before 2017:", round(mean(is_raw_before_2017) * 100, 1), "% of all raw records;",
+    round(mean(is.na(records$rdt_station_codes[is_raw_before_2017])) * 100, 1), "% of them have no station codes\n")
+
+# Step 4: the number of features in the two information scenarios.
+cat("Features: time-only", ncol(split_full_history$train$X$time_only),
+    "| archived context", ncol(split_full_history$train$X$archived_context), "\n")
+
+# 11.3 Step 5: random guessing gives each of the 102 classes the same probability.
+cat("Random guessing: probability on the true class", round(100 / N_CLASSES, 2), "%\n")
+
+# Step 5: the Brier score for "ends within 60 minutes" falls from the time-only
+# survival model to the cause baseline.
+auc_60 <- function(key) test_evaluations[[key]]$thresholds$auc[THRESHOLDS_MINUTES == 60]
+brier_60 <- function(key) test_evaluations[[key]]$thresholds$brier_score[THRESHOLDS_MINUTES == 60]
+brier_survival <- brier_60("survival_since_2017")
+brier_cause_baseline <- brier_60("cause_baseline")
+cat("Brier score at 60 minutes: from", round(brier_survival, 3), "to", round(brier_cause_baseline, 3),
+    "=", round((1 - brier_cause_baseline / brier_survival) * 100, 1), "% lower\n")
+
+# Step 5 calls the 80% intervals conservative. They run over whole classes, from
+# the class where the cumulative probability first reaches 10% to the class where
+# it first reaches 90% (as in section 5), so they hold more than 80% of the
+# probability. This share is printed as a check; the report does not quote it.
+for (model_key in c("random_forest", "survival_since_2017")) {
+  probabilities <- test_probabilities[[model_key]]
+  held_probability <- numeric(nrow(probabilities))
+  for (row_index in seq_len(nrow(probabilities))) {
+    cumulative <- cumsum(probabilities[row_index, ])
+    cumulative[N_CLASSES] <- 1
+    lower_class <- which(cumulative >= 0.1)[1]
+    upper_class <- which(cumulative >= 0.9)[1]
+    held_probability[row_index] <- sum(probabilities[row_index, lower_class:upper_class])
+  }
+  cat("80% interval of", model_key, "holds on average", round(mean(held_probability) * 100, 1),
+      "% of the probability\n")
+}
+
+# Step 5: how often 0-10 minutes is the most likely class of the survival model.
+survival_most_likely <- most_likely_class(test_probabilities$survival_since_2017)
+cat("Survival model: most likely class 0-10 minutes for",
+    round(mean(survival_most_likely == CLASS_LABELS[1]) * 100, 1), "% of the test disruptions\n")
+
+# 11.4 Note under Table E1: why exact-class accuracy is misleading for staff and
+# for unknown causes.
+test_cause_nl <- model_data$cause_nl[match(test_part$ids, model_data$rdt_id)]
+forest_most_likely <- most_likely_class(test_probabilities$random_forest)
+is_staff <- test_part$raw_cause_group == "staff"
+is_staff_open_class <- is_staff & test_part$duration_minutes >= 1010
+cat("Staff:", sum(is_staff), "test cases;", sum(is_staff_open_class), "lasted 1,010 minutes or more, of which",
+    sum(is_staff_open_class & test_cause_nl %in% "staking bij NS"), "NS strikes; the forest predicts the open class for",
+    sum(is_staff & forest_most_likely == CLASS_LABELS[N_CLASSES]), "\n")
+is_unknown_cause <- test_part$raw_cause_group == "unknown"
+is_technical_investigation <- is_unknown_cause & test_cause_nl %in% "technisch onderzoek"
+cat("Unknown:", sum(is_unknown_cause), "test cases;", sum(is_technical_investigation), "are 'technisch onderzoek' (median",
+    median(test_part$duration_minutes[is_technical_investigation]), "minutes); the forest predicts 0-10 minutes for",
+    sum(is_unknown_cause & forest_most_likely == CLASS_LABELS[1]), "\n")
+
+# 11.5 Notes under Figures E1, F1 and F2.
+# Figure E1: how often the survival model predicts the band 0-30 minutes.
+survival_confusion <- confusion_matrices$survival_since_2017
+cat("Survival model: band 0-30 minutes predicted for",
+    round(sum(survival_confusion[, band_labels[1]]) / sum(survival_confusion) * 100, 1), "% of the test disruptions\n")
+# Figure F1: the four largest cause groups.
+cat("Four largest cause groups:", round(sum(head(duration_by_cause$disruptions, 4)) / number_of_disruptions * 100, 1),
+    "% of the cleaned disruptions\n")
+# Figure F2: the information gain of the cause group on the 102 classes, in
+# nats, the unit of log loss (1 bit = log(2) nats).
+cat("102 classes: the cause group removes", round(gain_102_classes_cause * log(2), 3), "of",
+    round(entropy_102_classes * log(2), 3), "nats\n")
+
+# 11.6 The pilot of first NS messages (Steps 2 and 5, recommendation 1). The
+# pilot itself is Python code in moddeling/15_koppelpilot/: it downloads the
+# messages of three days and links them to the disruptions. Here we only count
+# from its saved results, so this part is skipped when they are not there.
+pilot_links_path <- "moddeling/15_koppelpilot/output/linkage_results.csv"
+pilot_messages_path <- "moddeling/15_koppelpilot/output/first_message_features_REVIEW_ONLY.csv"
+if (file.exists(pilot_links_path) & file.exists(pilot_messages_path)) {
+  pilot_links <- read.csv(pilot_links_path, colClasses = "character")
+  pilot_messages <- read.csv(pilot_messages_path, colClasses = "character", fileEncoding = "UTF-8")
+  # The causes that differ between the first message and the stored (final)
+  # cause, judged by hand as in moddeling/15_koppelpilot/README.md: three differ
+  # in substance, two only in wording.
+  judged_changes <- data.frame(
+    first_cause = c("eerdere verstoring", "onbekende oorzaak", "object op het spoor",
+                    "storing in tunnel", "object op het spoor"),
+    stored_cause = c("seinstoring", "defecte trein", "aanrijding",
+                     "storing in een tunnel", "rommel op het spoor"),
+    in_substance = c(TRUE, TRUE, TRUE, FALSE, FALSE))
+  cause_changed <- pilot_messages$cause_changed == "True"
+  changed_pairs <- paste(pilot_messages$cause_first, "->", pilot_messages$cause_final_for_audit_only)[cause_changed]
+  judged_pairs <- paste(judged_changes$first_cause, "->", judged_changes$stored_cause)
+  # Stop if the saved pilot results no longer match the judgement above.
+  stopifnot(identical(sort(changed_pairs), sort(judged_pairs)))
+  cat("Pilot:", sum(pilot_links$status == "unique_provisional"), "of", nrow(pilot_links),
+      "disruptions linked to a first NS message;", sum(pilot_messages$cause_first != ""), "of",
+      nrow(pilot_messages), "first messages contain a cause\n")
+  cat("Pilot: the first cause differs from the stored cause in", sum(cause_changed), "cases,",
+      sum(judged_changes$in_substance), "in substance; it matches in substance in",
+      nrow(pilot_messages) - sum(judged_changes$in_substance), "\n")
+} else {
+  cat("The saved pilot results are not in moddeling/15_koppelpilot/output/: the pilot numbers are skipped.\n")
+}
+
 # Final overview of the headline numbers quoted in the report.
 print_section("Headline numbers")
 cat(sprintf("Validation 2024 - best time-only: %s, gain %.4f | best context: %s, gain %.4f\n",
@@ -1618,8 +1763,6 @@ for (row_index in seq_len(nrow(test_gains))) {
   cat(sprintf("Test 2025 - %s: gain %.4f (95%% CI %.4f to %.4f)\n", test_gains$model[row_index],
               test_gains$gain[row_index], test_gains$gain_95ci_low[row_index], test_gains$gain_95ci_high[row_index]))
 }
-auc_60 <- function(key) test_evaluations[[key]]$thresholds$auc[THRESHOLDS_MINUTES == 60]
-brier_60 <- function(key) test_evaluations[[key]]$thresholds$brier_score[THRESHOLDS_MINUTES == 60]
 cat(sprintf("Ends within 60 min - AUC: survival %.2f, cause table %.2f, forest %.2f | Brier: survival %.3f, cause table %.3f, forest %.3f\n",
             auc_60("survival_since_2017"), auc_60("cause_baseline"), auc_60("random_forest"),
             brier_60("survival_since_2017"), brier_60("cause_baseline"), brier_60("random_forest")))
