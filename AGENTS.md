@@ -107,7 +107,7 @@ must **not** do, which misunderstandings are common, and what every folder and f
 | Decision-level test results (Brier, AUC per threshold) | `moddeling/16_report_inputs/output/table5_test_decision_level.csv` |
 | Feature dictionary (variables used) | `moddeling/16_report_inputs/output/table1_feature_dictionary.csv` |
 | Every table and figure of the report, from one script | `full_analysis_output/` (made by `full_analysis.R`; file names start with the report label, for example `C1_validation_2024.csv`, `figure_E1_confusion_matrix_2025.png`) |
-| Every number the report quotes outside its tables (text, notes under tables and figures, pilot counts) | `full_analysis_output/report_extra_numbers.csv` (section 11 of `full_analysis.R`) |
+| Numbers the report quotes in its text and notes that no output table holds (pilot counts included) | `full_analysis.R`, section 11: printed when the script runs |
 
 Do not load the large `*_predictions.csv.gz` and `*_before_labels.csv.gz` files into
 your context: they hold per-row probabilities (102 columns). Use the summary CSVs.

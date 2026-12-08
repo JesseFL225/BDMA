@@ -23,8 +23,8 @@ choice was changed; this step only reads saved results.
 | `table5_test_decision_level.csv`, `fig5_information_vs_algorithm.png` | 5–6 | Brier and AUC for "ends before 30/60/120 min" |
 | `fig6_calibration_60min.png` | 5 Modelling | Are the predicted probabilities honest? |
 
-The numbers the report quotes outside its tables (text, notes and pilot counts) are made by
-section 11 of `full_analysis.R` in the repository root, in `full_analysis_output/`.
+The numbers the report quotes in its text and notes that no output table holds (pilot counts
+included) are computed and printed by section 11 of `full_analysis.R` in the repository root.
 
 ```sh
 Rscript moddeling/16_report_inputs/make_report_inputs.R   # < 1 minute, base R only

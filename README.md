@@ -71,7 +71,7 @@ only xgboost of the three packages.
 
 **The whole analysis in one script.** [full_analysis.R](full_analysis.R) contains the
 complete analysis behind the report, from the raw data to every report table and figure,
-including every number the report quotes outside its tables (section 11). It
+including the numbers the report quotes in its text and notes (section 11). It
 takes about 15 to 25 minutes and writes only to `full_analysis_output/`, so it leaves the
 files that are frozen for the final test alone. It reproduces the final test with the model
 choice made on 2024 inside the script; nothing is chosen or tuned on 2025.
