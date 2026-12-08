@@ -89,9 +89,12 @@ Good to know:
   Rerunning the pilot itself needs internet: `download.py` fetches 12 small files (about
   172 KB) from the NDOV archive at trein.fwrite.org and records their SHA-256 hashes in
   `download_manifest.json`; then run `pilot.py` and `report.py`.
-- **Do not re-run the final test** (`moddeling/09_modelkeuze_en_test/final_test.R`): 2025
-  has been used once. `full_analysis.R` repeats the final test inside the script, with the
-  model choice made on 2024; nothing is chosen or tuned on 2025.
+- **The official final test is done; do not run it again.** We used the test year 2025
+  exactly once, on 13 November 2026, with `moddeling/09_modelkeuze_en_test/final_test.R`:
+  the models were chosen on 2024 first, then scored on 2025. That script now refuses a
+  second run. `full_analysis.R` recalculates the 2025 results from scratch with the same
+  choice made on 2024, so it can be run as often as you like: it uses 2025 to choose
+  nothing and does not touch the files of the official test.
 - The step folders in `moddeling/` are the original step-by-step record of the analysis;
   [moddeling/README.md](moddeling/README.md) explains how to run them one by one.
 
