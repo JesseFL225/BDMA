@@ -1,4 +1,4 @@
-##### Step 13: discrete-time survival model #####
+# Step 13: discrete-time survival model
 # Trains the survival model (one binary classification per ten-minute
 # interval: does a disruption that is still going end in this interval?) for
 # both feature sets, then the 2017-2023 variant and the common diagnostics.

@@ -1,4 +1,4 @@
-##### Step 04: multinomial logistic regression with ridge regularization #####
+# Step 04: multinomial logistic regression with ridge regularization
 # Chooses the ridge penalty on the validation folds 2022 and 2023, refits the
 # chosen penalty on 2011-2023 and scores the validation set 2024, for both
 # feature sets. The 2025 outcomes stay locked.
@@ -7,7 +7,7 @@
 # Writes predictions, metrics, checks and figures to moddeling/04_logistic_regression/output/.
 
 
-##### 1. Packages, shared code and setup #####
+# 1. Packages, shared code and setup
 
 source("moddeling/02_voorbereiding/prepare_data.R")
 source("moddeling/07_evaluatie/evaluate.R")
@@ -30,7 +30,7 @@ penalties <- c(.1, .01, .001)
 feature_sets <- c("time_only", "archived_context")
 
 
-##### 2. Choose the ridge penalty on the validation folds #####
+# 2. Choose the ridge penalty on the validation folds
 
 # Fold 1 trains up to 2021 and predicts 2022; fold 2 trains up to 2022 and
 # predicts 2023. The preprocessing is refitted on each fold's training years.
@@ -90,7 +90,7 @@ write.csv(selection$summary, file.path(output_folder, "tuning_summary.csv"), row
 write.csv(selection$selected, file.path(output_folder, "selected_settings.csv"), row.names = FALSE)
 
 
-##### 3. Refit on 2011-2023 and score the validation set 2024 #####
+# 3. Refit on 2011-2023 and score the validation set 2024
 
 # The settings are fixed before the final validation comparison is prepared.
 prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcomes = FALSE)
@@ -129,7 +129,7 @@ for (feature_set in feature_sets) {
 }
 
 
-##### 4. Comparison with the baselines of Step 03 #####
+# 4. Comparison with the baselines of Step 03
 
 # The saved baseline predictions must reproduce their saved scores on the
 # same validation disruptions.
@@ -153,7 +153,7 @@ rownames(comparison) <- NULL
 write.csv(comparison, file.path(output_folder, "validation_comparison.csv"), row.names = FALSE)
 
 
-##### 5. Checks, figures and the verification report #####
+# 5. Checks, figures and the verification report
 
 checks <- validate_logistic_regression(
   prepared, models, predictions, evaluations, tuning, selection$selected, baseline_checks

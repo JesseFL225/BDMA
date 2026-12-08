@@ -1,4 +1,4 @@
-##### Step 11: synthetic checks of the history features #####
+# Step 11: synthetic checks of the history features
 # A history feature of a disruption may only use disruptions that had already
 # ENDED before it started. These checks use five hand-made disruptions; no
 # real data and no test outcomes. A failed check stops the script.

@@ -1,4 +1,4 @@
-##### Step 13: survival model trained on 2017-2023 only #####
+# Step 13: survival model trained on 2017-2023 only
 # Check of the structural change in the registration around 2017: the
 # survival model is trained on 2017-2023 only, with the settings already
 # chosen on the forward folds 2022 and 2023 (no new tuning). Its time-only

@@ -1,4 +1,4 @@
-##### Step 13: common diagnostics of all saved validation predictions #####
+# Step 13: common diagnostics of all saved validation predictions
 # For the twelve saved prediction tables (six model families times two
 # feature sets) on the validation set 2024: log loss, ranked probability
 # score (RPS), the central 80% interval, probabilities of ending before 30,
@@ -10,7 +10,7 @@ source("moddeling/05_random_forest/tree_workflow.R")
 output_folder <- "moddeling/13_survival/output"
 
 
-##### 1. Validation data and the saved prediction files #####
+# 1. Validation data and the saved prediction files
 
 prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcomes = FALSE)
 stopifnot(all(is.na(prepared$test$y)), all(is.na(prepared$test$duration_minutes)))
@@ -35,7 +35,7 @@ local_dates <- format(
 )
 
 
-##### 2. Diagnostics per model #####
+# 2. Diagnostics per model
 
 model_summary <- calibration_bins <- threshold_results <- interval_rows <- data.frame()
 evaluations <- list()
@@ -132,7 +132,7 @@ write.csv(calibration_bins, file.path(output_folder, "calibration_bins.csv"), ro
 write_gzip_csv(interval_rows, file.path(output_folder, "central80_intervals.csv.gz"))
 
 
-##### 3. Survival models against the forest: resample whole days #####
+# 3. Survival models against the forest: resample whole days
 
 # Describes the uncertainty after development and selection; this is not a
 # new confirmatory test and not a correction for multiple comparisons.
@@ -168,7 +168,7 @@ proposal <- do.call(rbind, lapply(c("time_only", "archived_context"), function(f
 write.csv(proposal, file.path(output_folder, "validation_selection_proposal.csv"), row.names = FALSE)
 
 
-##### 4. Errors per stored cause group and per local month #####
+# 4. Errors per stored cause group and per local month
 
 # Read only rdt_id and cause_group from the clean data.
 clean_path <- "data/disruptions_2011_2025_clean.csv"
@@ -200,7 +200,7 @@ for (key in c("forest_context", "survival_context", "survival_recent_context")) 
 write.csv(group_errors, file.path(output_folder, "subgroup_errors.csv"), row.names = FALSE)
 
 
-##### 5. Figure: log loss of the context models and calibration at 60 minutes #####
+# 5. Figure: log loss of the context models and calibration at 60 minutes
 
 png(file.path(output_folder, "probability_diagnostics.png"), width = 1600, height = 750, res = 140, bg = "white")
 par(mfrow = c(1, 2), mar = c(5, 9, 3, 1))
@@ -234,7 +234,7 @@ legend("topleft", legend = c(calibration_keys, "Open point: fewer than 50"), col
 dev.off()
 
 
-##### 6. Written summary #####
+# 6. Written summary
 
 writeLines(c("# Validation selection and uncertainty", "",
  "Development comparison only: 2024 has already informed earlier experiments; 2025 is untouched.",

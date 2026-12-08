@@ -1,5 +1,5 @@
-##### BDMA Group Project, Part B #####
-##### Review of the data preparation: raw data, cleaning and clean data #####
+# BDMA Group Project, Part B
+# Review of the data preparation: raw data, cleaning and clean data
 #
 # Reviewer: Max (Analyst). Reviewed: the data engineer's work in data/ and
 # "Data Cleaning/".
@@ -25,7 +25,7 @@
 # same 44,248 rows, IDs and values as the clean file in data/.
 
 
-##### 1. Import the files #####
+# 1. Import the files
 
 raw <- read.csv(
   "data/disruptions_2011_2025_raw.csv",
@@ -47,7 +47,7 @@ dim(excluded)
 filter_audit[, c("step", "description", "removed_this_step", "remaining_rows")]
 
 
-##### 2. Do the files add up? #####
+# 2. Do the files add up?
 
 # check() returns its input, so a passed check still prints TRUE. A failed check
 # stops the script; the error message names the check.
@@ -87,14 +87,14 @@ clean_hash <- unname(tools::md5sum("data/disruptions_2011_2025_clean.csv"))
 check(clean_hash == frozen_hash)
 
 
-##### 3. Is the clean file valid? #####
+# 3. Is the clean file valid?
 
-## 3.1 Missing values
+# 3.1 Missing values
 
 colSums(is.na(raw))
 colSums(is.na(disruptions))
 
-## 3.2 The target: duration in minutes
+# 3.2 The target: duration in minutes
 
 summary(disruptions$duration_minutes)
 check(all(disruptions$duration_minutes >= 1 & disruptions$duration_minutes <= 1440))
@@ -110,7 +110,7 @@ calculated_minutes <- as.numeric(difftime(end_time, start_time, units = "mins"))
 max(abs(disruptions$duration_minutes - calculated_minutes))
 check(all(abs(disruptions$duration_minutes - calculated_minutes) <= 1))
 
-## 3.3 The time columns are local Dutch time
+# 3.3 The time columns are local Dutch time
 
 local_year <- as.integer(format(start_time, format = "%Y", tz = "Europe/Amsterdam"))
 local_month <- as.integer(format(start_time, format = "%m", tz = "Europe/Amsterdam"))
@@ -123,16 +123,16 @@ check(all(local_weekday == disruptions$start_weekday))
 check(all(local_hour == disruptions$start_hour))
 
 
-##### 4. What do the filters remove? #####
+# 4. What do the filters remove?
 
-## 4.1 Removed records per filter and year
+# 4.1 Removed records per filter and year
 
 table(excluded$first_exclusion_reason, excluded$source_year)
 
 removed_pct <- round(nrow(excluded) / nrow(raw) * 100, digits = 1)
 removed_pct
 
-## 4.2 Filter 12: reported duration differs from end time minus start time
+# 4.2 Filter 12: reported duration differs from end time minus start time
 
 mismatch <- subset(excluded, first_exclusion_reason == "duration_mismatch")
 nrow(mismatch)
@@ -160,7 +160,7 @@ round(nrow(early_kept) / nrow(early_raw) * 100, digits = 1)
 median(early_kept$duration_minutes)
 median(mismatch$duration_minutes)
 
-## 4.3 Filter 5: foreign route or station
+# 4.3 Filter 5: foreign route or station
 
 foreign <- subset(excluded, first_exclusion_reason == "international_route")
 nrow(foreign)
@@ -187,7 +187,7 @@ dutch_route_foreign_text <- subset(foreign_name_only, !is.na(rdt_lines))
 nrow(dutch_route_foreign_text)
 head(sort(table(dutch_route_foreign_text$ns_lines), decreasing = TRUE), n = 5)
 
-## 4.4 Filter 8: duration of zero minutes or missing
+# 4.4 Filter 8: duration of zero minutes or missing
 
 zero_duration <- subset(excluded, first_exclusion_reason == "invalid_duration")
 nrow(zero_duration)
@@ -200,27 +200,27 @@ very_short <- subset(disruptions, duration_minutes <= 2)
 nrow(very_short)
 round(nrow(very_short) / nrow(disruptions) * 100, digits = 1)
 
-## 4.5 Filter 11: longer than 24 hours (a rule that uses the outcome)
+# 4.5 Filter 11: longer than 24 hours (a rule that uses the outcome)
 
 over_24_hours <- subset(excluded, first_exclusion_reason == "duration_over_limit")
 nrow(over_24_hours)
 sort(table(over_24_hours$cause_group), decreasing = TRUE)
 
 
-##### 5. Points about the clean data that the report should mention #####
+# 5. Points about the clean data that the report should mention
 
-## 5.1 Station information is missing for every disruption before 2017
+# 5.1 Station information is missing for every disruption before 2017
 
 table(
   stations_missing = disruptions$stations_missing,
   before_2017 = disruptions$start_year <= 2016
 )
 
-## 5.2 The route is never missing, so the feature routes_missing is always 0
+# 5.2 The route is never missing, so the feature routes_missing is always 0
 
 sum(is.na(disruptions$rdt_lines_id))
 
-## 5.3 The stored cause is the last cause that NS used
+# 5.3 The stored cause is the last cause that NS used
 
 # The statistical cause keeps the original cause when NS changed it to a
 # general one. Records where the two differ had their cause changed.
@@ -236,7 +236,7 @@ median(unchanged_cause$duration_minutes)
 round(mean(revised_cause$duration_minutes > 60) * 100, digits = 1)
 round(mean(unchanged_cause$duration_minutes > 60) * 100, digits = 1)
 
-## 5.4 The cause is unknown more often in the validation and test year
+# 5.4 The cause is unknown more often in the validation and test year
 
 disruptions$unknown_cause <- 0
 disruptions$unknown_cause[disruptions$cause_group == "unknown"] <- 1
@@ -244,7 +244,7 @@ unknown_by_year <- aggregate(unknown_cause ~ start_year, data = disruptions, FUN
 unknown_by_year$unknown_cause <- round(unknown_by_year$unknown_cause * 100, digits = 1)
 unknown_by_year
 
-## 5.5 Records with the same start second and route: possible double messages
+# 5.5 Records with the same start second and route: possible double messages
 
 start_and_route <- disruptions[, c("start_time", "rdt_lines")]
 same_start_and_route <- duplicated(start_and_route) |
@@ -252,7 +252,7 @@ same_start_and_route <- duplicated(start_and_route) |
 sum(same_start_and_route)
 
 
-##### 6. Save the numbers behind the review #####
+# 6. Save the numbers behind the review
 
 review_checks <- data.frame(
   check = c(

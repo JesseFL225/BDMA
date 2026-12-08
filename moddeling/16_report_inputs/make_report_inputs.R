@@ -1,4 +1,4 @@
-##### Step 16: report inputs, tables and figures from the saved step results #####
+# Step 16: report inputs, tables and figures from the saved step results
 # Turns the saved results of Steps 01 to 13 and of the frozen 2025 test
 # (Step 09) into tables and figures, in the order of the report sections.
 # Three of its figures are in the report: fig5 = Figure 2, fig3 = Figure C1
@@ -32,7 +32,7 @@
 # Base R only. Runs in well under a minute.
 
 
-##### 1. Setup #####
+# 1. Setup
 
 output_folder <- "moddeling/16_report_inputs/output"
 dir.create(output_folder, showWarnings = FALSE, recursive = TRUE)
@@ -80,7 +80,7 @@ add_check <- function(label, ok) {
 }
 
 
-##### 2. Report section 2, data description: feature dictionary #####
+# 2. Report section 2, data description: feature dictionary
 
 # The models never see the raw columns directly: Step 02 turns them into the
 # features below. Duration, end time and statistical cause are never features.
@@ -111,7 +111,7 @@ feature_dictionary <- data.frame(
 save_table(feature_dictionary, "table1_feature_dictionary.csv")
 
 
-##### 3. Report section 4, descriptive analysis of the clean data #####
+# 3. Report section 4, descriptive analysis of the clean data
 
 clean <- read.csv("data/disruptions_2011_2025_clean.csv", stringsAsFactors = FALSE)
 duration <- clean$duration_minutes
@@ -176,7 +176,7 @@ cause_table <- cause_table[order(-cause_table$n), ]
 save_table(cause_table, "table2_cause_groups.csv")
 
 
-##### 4. Report section 5, validation 2024: all model families #####
+# 4. Report section 5, validation 2024: all model families
 
 validation <- read.csv("moddeling/13_survival/output/all_model_comparison.csv")
 validation <- validation[validation$split == "validation", ]
@@ -232,7 +232,7 @@ plot_gain_panel("archived_context", colour_context, "Archived context (validatio
 dev.off()
 
 
-##### 5. Report section 5, final test 2025 (frozen models, opened once) #####
+# 5. Report section 5, final test 2025 (frozen models, opened once)
 
 test_summary <- read.csv(file.path(test_folder, "test_summary.csv"))
 test_bootstrap <- read.csv(file.path(test_folder, "test_bootstrap.csv"))
@@ -411,7 +411,7 @@ legend("topleft", bty = "n", cex = 0.75, text.col = text_colour, pt.cex = 1.3,
 dev.off()
 
 
-##### 6. Save the checks #####
+# 6. Save the checks
 
 save_table(checks, "checks.csv")
 if (!all(checks$passed)) stop("Some checks failed: see checks.csv")

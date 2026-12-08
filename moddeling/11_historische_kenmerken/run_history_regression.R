@@ -1,4 +1,4 @@
-##### Step 11: historical features experiment #####
+# Step 11: historical features experiment
 # Experiment 2: do features about earlier disruptions (history) improve the
 # Step 10 regression? Same clean data, feature preprocessing, disruptions and
 # model settings as Step 10; only the history features are added. No external
@@ -8,7 +8,7 @@
 # Writes moddeling/11_historische_kenmerken/output/ and this step's README.md.
 
 
-##### 1. Setup #####
+# 1. Setup
 
 source("moddeling/10_regressie_experiment/regression.R")
 # Synthetic checks of the history features run first (a failed check stops the script).
@@ -29,7 +29,7 @@ protected_files <- c(
 hashes_before <- tools::md5sum(protected_files)
 
 
-##### 2. History features for all development disruptions (2011-2024) #####
+# 2. History features for all development disruptions (2011-2024)
 
 events <- read_development_history()
 message("Building as-of history for ", nrow(events), " development records only")
@@ -53,7 +53,7 @@ write.csv(
 )
 
 
-##### 3. Compare with Step 10 on the validation folds 2022 and 2023 #####
+# 3. Compare with Step 10 on the validation folds 2022 and 2023
 
 fold_results <- data.frame()
 for (last_training_year in c(2021L, 2022L)) {
@@ -99,7 +99,7 @@ for (last_training_year in c(2021L, 2022L)) {
 write.csv(fold_results, file.path(output_folder, "forward_fold_comparison.csv"), row.names = FALSE)
 
 
-##### 4. Refit on 2011-2023 and score the validation set 2024 #####
+# 4. Refit on 2011-2023 and score the validation set 2024
 
 # The fold comparison is descriptive: there is no new selection or tuning.
 prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcomes = FALSE)
@@ -184,7 +184,7 @@ for (feature_set in c("time_only", "archived_context")) {
 }
 
 
-##### 5. Uncertainty: resample whole days (bootstrap) #####
+# 5. Uncertainty: resample whole days (bootstrap)
 
 # Descriptive only; disruptions on the same day are not independent.
 dates <- format(parse_utc(prepared$validation$metadata$start_time), "%Y-%m-%d", tz = "Europe/Amsterdam")
@@ -208,7 +208,7 @@ bootstrap <- do.call(rbind, lapply(c("time_only", "archived_context"), function(
 write.csv(bootstrap, file.path(output_folder, "paired_day_bootstrap.csv"), row.names = FALSE)
 
 
-##### 6. Final checks and reports #####
+# 6. Final checks and reports
 
 stopifnot(identical(hashes_before, tools::md5sum(protected_files)))
 checks <- rbind(checks, data.frame(

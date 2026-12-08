@@ -1,4 +1,4 @@
-##### Step 02: checks of the shared data preparation #####
+# Step 02: checks of the shared data preparation
 # Tests prepare_data() on the real data and on small hand-made data: the
 # split by time, the locked test outcomes, the feature matrices, and that all
 # preprocessing is learned on the training set only. No predictive model is
@@ -21,7 +21,7 @@ check <- function(condition, description) {
   checks <<- c(checks, description)
 }
 
-##### 1. Checks on the real data #####
+# 1. Checks on the real data
 
 prepared <- prepare_data()
 check(identical(as.integer(prepared$audit$split_counts), c(33004L, 5296L, 5948L, 0L, 0L)),
@@ -55,7 +55,7 @@ check(!any(grepl("cause", colnames(prepared$train$X$archived_context))), "Cause 
 check(identical(prepared$audit$boundary_checks$class_id, c(0L, 1L, 1L, 2L, 100L, 101L, 101L)),
       "All seven requested target boundaries")
 
-##### 2. Checks on small hand-made data #####
+# 2. Checks on small hand-made data
 
 # The test outcomes are deliberately invalid text: reading them would fail.
 fixture <- data.frame(rdt_id = as.character(1:6),
@@ -110,7 +110,7 @@ summer_features <- engineer_features(summer_fixture)$time_only
 check(summer_features$hour == 8 && summer_features$weekday == 1 && summer_features$rush_hour == 1,
       "Europe/Amsterdam daylight-saving and rush-hour conversion")
 
-##### 3. The two forward folds #####
+# 3. The two forward folds
 
 validation_folds <- list(c(2021, 2022), c(2022, 2023))
 fold_counts <- lapply(validation_folds, function(fold_years) {
@@ -125,7 +125,7 @@ fold_counts <- lapply(validation_folds, function(fold_years) {
     outside_requested_years = sum(fold_data$exclusions$reason == "outside_requested_years")
   ))
 })
-##### 4. Save the checks #####
+# 4. Save the checks
 
 check(identical(hashes_before, tools::md5sum(protected_files)), "Clean dataset and all Step 01 files unchanged")
 

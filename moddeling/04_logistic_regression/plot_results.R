@@ -1,4 +1,4 @@
-##### Step 04: figures of the logistic regression #####
+# Step 04: figures of the logistic regression
 # Draws the two PDF figures of Step 04 from the saved summaries; no model is
 # fitted. Sourced by run_logistic_regression.R from the repository root.
 # The six duration groups in the confusion figure are for display only; the

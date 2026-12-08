@@ -1,4 +1,4 @@
-##### Step 04: checks of the logistic regression #####
+# Step 04: checks of the logistic regression
 # Called by run_logistic_regression.R after the final fit. Every check either
 # passes or stops the run with its description. Returns the list of passed
 # checks. Does not change any shared verification report.

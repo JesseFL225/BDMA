@@ -1,4 +1,4 @@
-##### Step 08: model comparison and error analysis (validation 2024) #####
+# Step 08: model comparison and error analysis (validation 2024)
 # Compares the eight saved validation prediction tables of Steps 03-06, and
 # analyses the errors: per subgroup (cause group, month, season, rush hour,
 # route), per class, a day bootstrap of the chosen models and grouped
@@ -8,7 +8,7 @@
 # Writes moddeling/08_foutanalyse/output/.
 
 
-##### 1. Setup #####
+# 1. Setup
 
 source("moddeling/05_random_forest/tree_workflow.R")
 source("moddeling/05_random_forest/random_forest.R")
@@ -27,7 +27,7 @@ prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcom
 stopifnot(all(is.na(prepared$test$y)), all(is.na(prepared$test$duration_minutes)))
 
 
-##### 2. Evaluate the eight saved validation prediction tables #####
+# 2. Evaluate the eight saved validation prediction tables
 
 prediction_sources <- data.frame(
   key = c("global", "cause", "logistic_time", "logistic_context",
@@ -57,7 +57,7 @@ comparison <- comparison[order(comparison$feature_set, comparison$log_loss), ]
 write.csv(comparison, file.path(output_folder, "validation_comparison.csv"), row.names = FALSE)
 
 
-##### 3. Errors per subgroup #####
+# 3. Errors per subgroup
 
 clean_path <- "data/disruptions_2011_2025_clean.csv"
 header <- names(read.csv(clean_path, nrows = 0))
@@ -145,7 +145,7 @@ ordinal_errors <- do.call(rbind, lapply(names(evaluations), function(key) {
 write.csv(ordinal_errors, file.path(output_folder, "ordinal_comparison.csv"), row.names = FALSE)
 
 
-##### 4. Chosen models against the others: resample whole days #####
+# 4. Chosen models against the others: resample whole days
 
 # Whole calendar days are resampled, not single disruptions, because
 # disruptions on the same day are not independent. This describes the
@@ -186,7 +186,7 @@ write.csv(selected, file.path(output_folder, "validation_selection_proposal.csv"
 write.csv(bootstrap, file.path(output_folder, "paired_day_bootstrap.csv"), row.names = FALSE)
 
 
-##### 5. Grouped permutation importance of the best tree model #####
+# 5. Grouped permutation importance of the best tree model
 
 # For the best tree model per feature set: shuffle one group of feature
 # columns at a time (all columns of a group together, so the one-hot coding
@@ -261,7 +261,7 @@ names(importance_summary)[4:5] <- c("mean_log_loss_increase", "sd_log_loss_incre
 write.csv(importance_summary, file.path(output_folder, "permutation_summary.csv"), row.names = FALSE)
 
 
-##### 6. Figures, largest errors and checks #####
+# 6. Figures, largest errors and checks
 
 source("moddeling/08_foutanalyse/plot_results.R")
 

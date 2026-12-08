@@ -1,5 +1,5 @@
-##### BDMA Group Project, Part B #####
-##### Step 4: descriptive analysis of the clean disruption data #####
+# BDMA Group Project, Part B
+# Step 4: descriptive analysis of the clean disruption data
 #
 # Analyst: Max
 #
@@ -17,7 +17,7 @@
 # Only base R is used, so no packages have to be installed.
 
 
-##### 1. Import and inspect the data #####
+# 1. Import and inspect the data
 
 getwd()
 list.files("data")
@@ -45,11 +45,11 @@ output_folder <- "descriptive data analysis/clean_analysis_output"
 dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)
 
 
-##### 2. The target: how long does a disruption last? #####
+# 2. The target: how long does a disruption last?
 
 duration <- disruptions$duration_minutes
 
-## 2.1 Summary statistics
+# 2.1 Summary statistics
 
 summary(duration)
 sd(duration)
@@ -58,7 +58,7 @@ quantile(duration, probs = c(0.05, 0.25, 0.50, 0.75, 0.95, 0.99))
 # The mean is about twice the median: the distribution is right-skewed.
 round(mean(duration) / median(duration), digits = 2)
 
-## 2.2 Share of disruptions that last longer than a number of minutes
+# 2.2 Share of disruptions that last longer than a number of minutes
 
 # A function avoids repeating the same calculation (result in percent).
 share_longer_than <- function(minutes, limit) {
@@ -76,7 +76,7 @@ long_disruptions <- subset(disruptions, duration_minutes > 60)
 nrow(long_disruptions)
 summary(long_disruptions$duration_minutes)
 
-## 2.3 The 102 target classes of ten minutes
+# 2.3 The 102 target classes of ten minutes
 
 # Class 0 is [0, 10) minutes, class 1 is [10, 20), ..., class 100 is [1000, 1010)
 # and class 101 is 1,010 minutes or more. %/% is integer division.
@@ -96,7 +96,7 @@ round(class_counts["101"] / number_of_disruptions * 100, digits = 2)
 round(max(class_counts) / number_of_disruptions * 100, digits = 1)
 sum(class_counts < 50)
 
-## 2.4 Outliers: the IQR rule (suited to skewed data)
+# 2.4 Outliers: the IQR rule (suited to skewed data)
 
 first_quartile <- quantile(duration, probs = 0.25)
 third_quartile <- quantile(duration, probs = 0.75)
@@ -111,7 +111,7 @@ round(mean(duration > upper_bound) * 100, digits = 1)
 # most. They are kept; removing them would remove part of what we predict.
 
 
-##### 3. Duration by cause group #####
+# 3. Duration by cause group
 
 table(disruptions$cause_group)
 
@@ -177,11 +177,11 @@ duration_by_cause
 sum(duration_by_cause$disruptions) == number_of_disruptions
 
 
-##### 4. Duration by start time #####
+# 4. Duration by start time
 
 # start_hour, start_weekday (1 = Monday) and start_month are local Dutch time.
 
-## 4.1 Hour of the day
+# 4.1 Hour of the day
 
 count_by_hour <- aggregate(
   duration_minutes ~ start_hour,
@@ -226,7 +226,7 @@ daytime_hours <- subset(duration_by_hour, start_hour >= 6)
 round(sum(daytime_hours$disruptions) / number_of_disruptions * 100, digits = 1)
 range(daytime_hours$share_over_60_min_pct)
 
-## 4.2 Weekday and month
+# 4.2 Weekday and month
 
 share_over_60_by_weekday <- aggregate(
   duration_minutes ~ start_weekday,
@@ -253,9 +253,9 @@ share_over_60_by_month
 range(share_over_60_by_month$duration_minutes)
 
 
-##### 5. How much does each variable tell us about duration? #####
+# 5. How much does each variable tell us about duration?
 
-## 5.1 A linear model of log(duration)
+# 5.1 A linear model of log(duration)
 
 # A linear model of log(duration) on one variable at a time. R-squared is the
 # share of the variation in log(duration) that the variable explains.
@@ -285,7 +285,7 @@ variance_explained <- data.frame(
 )
 variance_explained
 
-## 5.2 Entropy and information gain
+# 5.2 Entropy and information gain
 
 # Entropy measures how mixed a group is. It is 0 bits when all disruptions fall
 # in one class and 1 bit when two classes each hold half of them:
@@ -365,9 +365,9 @@ round(entropy_classes * log(2), digits = 3)
 round(gain_classes_cause * log(2), digits = 3)
 
 
-##### 6. Differences between years and between the data splits #####
+# 6. Differences between years and between the data splits
 
-## 6.1 Per year
+# 6.1 Per year
 
 # Raw and clean rows per year, written by the cleaning script.
 yearly_retention <- read.csv("Data Cleaning/output/yearly_retention.csv")
@@ -419,7 +419,7 @@ duration_by_year
 # Check: the yearly counts add up to the clean data.
 sum(duration_by_year$clean_disruptions) == number_of_disruptions
 
-## 6.2 Before and after the 2017 registration change
+# 6.2 Before and after the 2017 registration change
 
 early_years <- subset(duration_by_year, year <= 2016)
 later_years <- subset(duration_by_year, year >= 2017)
@@ -443,7 +443,7 @@ median(later_disruptions$duration_minutes)
 round(share_over_60(early_disruptions$duration_minutes), digits = 1)
 round(share_over_60(later_disruptions$duration_minutes), digits = 1)
 
-## 6.3 Training, validation and test years (the split used in Step 5)
+# 6.3 Training, validation and test years (the split used in Step 5)
 
 disruptions$data_split <- NA
 disruptions$data_split[disruptions$start_year <= 2023] <- "training 2011-2023"
@@ -489,7 +489,7 @@ first_class_by_split$first_class <- round(first_class_by_split$first_class * 100
 first_class_by_split
 
 
-##### 7. Figure for the report #####
+# 7. Figure for the report
 
 # Three panels next to each other: the target, the cause and the start hour.
 # par(mfrow = c(1, 3)) places three plots in one row.
@@ -598,9 +598,9 @@ text(
 dev.off()
 
 
-##### 8. Two extra figures for Appendix F #####
+# 8. Two extra figures for Appendix F
 
-## 8.1 Figure F1: share of disruptions still going after t minutes
+# 8.1 Figure F1: share of disruptions still going after t minutes
 
 # A traveller asks: "is it still going after an hour?" A line plot answers this
 # for every minute at once.
@@ -727,7 +727,7 @@ legend(
 
 dev.off()
 
-## 8.2 Figure F2: entropy chart for the cause group and the start hour
+# 8.2 Figure F2: entropy chart for the cause group and the start hour
 
 # An entropy chart has one bar per value of a variable.
 # The width of a bar is the share of the disruptions with that value, its height
@@ -814,7 +814,7 @@ mtext(
 dev.off()
 
 
-##### 9. Export the tables #####
+# 9. Export the tables
 
 # row.names = FALSE avoids an extra numbered column.
 write.csv(

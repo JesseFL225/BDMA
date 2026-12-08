@@ -1,4 +1,4 @@
-##### Steps 05, 06 and 08: the tree models and the first model comparison #####
+# Steps 05, 06 and 08: the tree models and the first model comparison
 # Retrains the random forest (Step 05) and multiclass XGBoost (Step 06), then
 # compares all models on the validation set (Step 08).
 # Needs the saved baseline and logistic-regression predictions of Steps 03

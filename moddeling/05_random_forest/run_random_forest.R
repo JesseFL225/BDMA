@@ -1,4 +1,4 @@
-##### Step 05: random forest #####
+# Step 05: random forest
 # Trains the random forest for both feature sets with the shared tree workflow:
 # the hyperparameters are chosen on the validation folds 2022 and 2023, the
 # chosen settings are refitted on 2011-2023 and scored on the validation set 2024.

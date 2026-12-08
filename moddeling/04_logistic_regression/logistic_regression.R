@@ -1,4 +1,4 @@
-##### Step 04: multinomial logistic regression with ridge regularization (functions) #####
+# Step 04: multinomial logistic regression with ridge regularization (functions)
 # Logistic regression extended to the 102 duration classes, with a ridge
 # (L2) penalty against overfitting, fitted with glmnet. The shared
 # preparation (Step 02) and evaluation (Step 07) stay outside this file.

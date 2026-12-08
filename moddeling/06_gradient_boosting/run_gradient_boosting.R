@@ -1,4 +1,4 @@
-##### Step 06: multiclass XGBoost #####
+# Step 06: multiclass XGBoost
 # Trains gradient boosting (XGBoost) for both feature sets with the same shared
 # tree workflow as the random forest: hyperparameters chosen on the validation
 # folds 2022 and 2023, refit on 2011-2023, scored on the validation set 2024.

@@ -1,4 +1,4 @@
-##### Steps 05 and 06: synthetic checks of the tree models #####
+# Steps 05 and 06: synthetic checks of the tree models
 # Checks the random forest and XGBoost functions on a small artificial data
 # set, before any real data is used: classes absent from the training data,
 # the fixed order of the 102 probability columns, saving and reloading the

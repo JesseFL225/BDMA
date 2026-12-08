@@ -1,4 +1,4 @@
-##### Step 10: regression experiment (model and metric functions) #####
+# Step 10: regression experiment (model and metric functions)
 # Experiment 1: the same feature variables, but the target variable is the
 # duration in minutes (a number) instead of the 102 classes. XGBoost minimises
 # the absolute error, so it predicts the conditional median duration.

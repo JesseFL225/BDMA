@@ -1,4 +1,4 @@
-##### Step 06: multiclass XGBoost (model functions) #####
+# Step 06: multiclass XGBoost (model functions)
 # Defines how the gradient-boosting model is fitted and how it predicts the
 # probability of each of the 102 duration classes. The shared tree workflow
 # (05_random_forest/tree_workflow.R) calls these two functions.

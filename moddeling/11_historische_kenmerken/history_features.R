@@ -1,4 +1,4 @@
-##### Step 11: history features (functions) #####
+# Step 11: history features (functions)
 # Builds "point-in-time" history features for every disruption: what was
 # known about earlier disruptions at the moment this one started. A feature
 # may only use disruptions that started before it, and durations only of

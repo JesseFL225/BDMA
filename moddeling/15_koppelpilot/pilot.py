@@ -18,7 +18,7 @@ UTC = timezone.utc
 LOCAL = ZoneInfo('Europe/Amsterdam')
 
 
-##### 1. Small helpers for times, text and files #####
+# 1. Small helpers for times, text and files
 
 def stamp(value):
     """A timestamp text as a UTC moment; a timestamp without a time zone is refused."""
@@ -59,7 +59,7 @@ def write_csv(path, rows, fields=None):
         writer.writerows(rows)
 
 
-##### 2. Read one archived message #####
+# 2. Read one archived message
 
 def parse_message(row, path, line):
     """One archive row as a dict of the fields the pilot uses, or (None, schema info)
@@ -105,7 +105,7 @@ def parse_message(row, path, line):
                                 for element in record.findall('./PresentatieSituatie/Uitingen[@Taal="nl"]/Uiting'))), None
 
 
-##### 3. The linkage rule #####
+# 3. The linkage rule
 
 def candidates_for(disruption, messages, tolerance=120):
     """Return every first NS message within 10 minutes of an RDT disruption, with an
@@ -149,7 +149,7 @@ def verify_frozen(frozen):
         assert hashlib.md5(path.read_bytes()).hexdigest() == item['md5'], f"Frozen file changed: {item['path']}"
 
 
-##### 4. The pilot #####
+# 4. The pilot
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)

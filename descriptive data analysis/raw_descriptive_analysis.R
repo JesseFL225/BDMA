@@ -1,4 +1,4 @@
-##### Descriptive analysis of the raw disruption data (phase 0) #####
+# Descriptive analysis of the raw disruption data (phase 0)
 # Describes the raw data before any cleaning: a variable dictionary, data
 # quality checks, the duration distribution and counts per year, cause, route,
 # month, weekday and hour. Base R only.
@@ -9,7 +9,7 @@
 # The source CSV is only read; no observations are removed or overwritten.
 
 
-##### 1. Read the raw data #####
+# 1. Read the raw data
 
 # The script works from the repository root and from its own folder.
 project_root <- if (file.exists("data/disruptions_2011_2025_raw.csv")) "." else ".."
@@ -23,7 +23,7 @@ number_of_records <- nrow(raw_data)
 if (number_of_records == 0) stop("The input file contains no observations.")
 
 
-##### 2. Variable dictionary #####
+# 2. Variable dictionary
 
 # Interpretations are inferred from field names and observed values; an
 # official source codebook was not supplied.
@@ -57,7 +57,7 @@ variable_dictionary <- data.frame(
 )
 
 
-##### 3. Derived times and durations #####
+# 3. Derived times and durations
 
 # Derived values are kept separately from the raw data. UTC is used as a
 # neutral clock for parsing naive timestamps, not as a claim about their
@@ -73,7 +73,7 @@ start_weekday <- as.integer(format(start_moment, "%u", tz = "UTC"))
 start_hour <- as.integer(format(start_moment, "%H", tz = "UTC"))
 
 
-##### 4. Duration summary and data quality #####
+# 4. Duration summary and data quality
 
 # Numeric summaries keep all recorded numeric values, including invalid ones.
 numeric_summary <- function(values) {
@@ -109,7 +109,7 @@ quality_checks <- data.frame(
 )
 
 
-##### 5. Counts and durations per group #####
+# 5. Counts and durations per group
 
 # Every row is a recorded event; missing group labels remain visible.
 # Duration aggregates use positive finite durations only, with denominators shown.
@@ -159,7 +159,7 @@ longest_disruptions <- raw_data[order(reported_duration, decreasing = TRUE, na.l
 longest_disruptions <- head(longest_disruptions, 10)
 
 
-##### 6. Save the tables #####
+# 6. Save the tables
 
 output_tables <- list(variable_dictionary = variable_dictionary, data_quality = quality_checks,
                duration_summary = duration_summary, yearly_summary = by_year,
@@ -173,7 +173,7 @@ for (table_name in names(output_tables)) {
 }
 
 
-##### 7. Markdown report with readable tables and interpretation notes #####
+# 7. Markdown report with readable tables and interpretation notes
 
 # A data frame as the lines of a Markdown table.
 markdown_table <- function(output_table) {
@@ -258,7 +258,7 @@ report_lines <- c(
 writeLines(report_lines, file.path(output_folder, "raw_descriptive_report.md"))
 
 
-##### 8. Four plots, one per page #####
+# 8. Four plots, one per page
 
 # No external packages are required.
 pdf(file.path(output_folder, "descriptive_plots.pdf"), width = 10, height = 7)

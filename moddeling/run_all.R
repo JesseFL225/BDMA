@@ -1,4 +1,4 @@
-##### One entry point for all checks: safe to run at any time #####
+# One entry point for all checks: safe to run at any time
 # Run from the repository root:   Rscript moddeling/run_all.R
 # Needs R with the package xgboost (for the survival checks) and Python 3.
 #

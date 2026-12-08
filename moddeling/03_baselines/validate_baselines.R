@@ -1,4 +1,4 @@
-##### Step 03: checks of the frequency baselines #####
+# Step 03: checks of the frequency baselines
 # Called by run_baselines.R. Uses hand-calculated examples and the real
 # training data. The scores come from the shared evaluator of Step 07 (no
 # independent second evaluator), and the test outcomes are never read.

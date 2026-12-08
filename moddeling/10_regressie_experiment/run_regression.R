@@ -1,4 +1,4 @@
-##### Step 10: regression experiment #####
+# Step 10: regression experiment
 # Experiment 1: does predicting the duration in minutes directly (regression)
 # help? Same feature variables and the same disruptions as the classification
 # models; only the target variable and the error measure change (absolute
@@ -9,7 +9,7 @@
 # Writes moddeling/10_regressie_experiment/output/ and this step's README.md.
 
 
-##### 1. Setup #####
+# 1. Setup
 
 source("moddeling/10_regressie_experiment/regression.R")
 # install.packages("xgboost")
@@ -40,7 +40,7 @@ stopifnot(
 )
 
 
-##### 2. Choose the hyperparameters on the validation folds 2022 and 2023 #####
+# 2. Choose the hyperparameters on the validation folds 2022 and 2023
 
 hyperparameter_grid <- data.frame(
   candidate = c("depth2_round100", "depth4_round100", "depth2_round300"),
@@ -113,7 +113,7 @@ write.csv(tuning_summary, file.path(output_folder, "tuning_summary.csv"), row.na
 write.csv(selected_settings, file.path(output_folder, "selected_settings.csv"), row.names = FALSE)
 
 
-##### 3. Refit on 2011-2023 and score the validation set 2024 #####
+# 3. Refit on 2011-2023 and score the validation set 2024
 
 # The settings are fixed before 2024 is scored. No extra features or other disruptions.
 prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcomes = FALSE)
@@ -180,7 +180,7 @@ results$mae_reduction_vs_baseline_pct <- 100 * (1 - results$mae_minutes / result
 write.csv(results, file.path(output_folder, "validation_comparison.csv"), row.names = FALSE)
 
 
-##### 4. Uncertainty: resample whole days (bootstrap) #####
+# 4. Uncertainty: resample whole days (bootstrap)
 
 # Descriptive only: 2024 was used during development, so this is not an
 # independent test. Whole days are resampled because disruptions on the same
@@ -208,7 +208,7 @@ bootstrap <- do.call(rbind, lapply(feature_sets, function(feature_set) {
 write.csv(bootstrap, file.path(output_folder, "paired_day_bootstrap.csv"), row.names = FALSE)
 
 
-##### 5. Final checks and reports #####
+# 5. Final checks and reports
 
 stopifnot(identical(hashes_before, tools::md5sum(protected_files)))
 checks <- rbind(checks, data.frame(

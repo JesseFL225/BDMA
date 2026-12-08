@@ -1,4 +1,4 @@
-##### Checks of the data cleaning #####
+# Checks of the data cleaning
 # Runs the cleaning script, then checks geographic and clock edge cases,
 # known exclusions, missing values and that no record is lost.
 # A failed check stops the script.

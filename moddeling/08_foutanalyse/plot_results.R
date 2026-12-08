@@ -1,4 +1,4 @@
-##### Step 08: figures of the model comparison #####
+# Step 08: figures of the model comparison
 # Draws the figures of Step 08 from the saved outputs; no model is fitted and
 # no outcome is read. All values are validation results (2024).
 # Sourced at the end of run_error_analysis.R.

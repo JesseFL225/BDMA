@@ -1,4 +1,4 @@
-##### Step 13: synthetic checks of the survival model #####
+# Step 13: synthetic checks of the survival model
 # Checks the two building blocks of the survival model on small hand-made
 # examples, before any real data is used:
 #   - the expansion of each disruption into one "not yet ended" row per

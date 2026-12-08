@@ -1,4 +1,4 @@
-##### Optional setup: install the tree-model packages #####
+# Optional setup: install the tree-model packages
 # Installs ranger and xgboost into a project folder (.R-library) that Git
 # ignores, so the system library is not changed. Nothing is installed when a
 # model script is sourced; run this once by hand if the packages are missing:

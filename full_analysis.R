@@ -1,4 +1,4 @@
-##### BM04BIM Big Data Management and Analytics 2026-27 - Group Project, Part B #####
+# BM04BIM Big Data Management and Analytics 2026-27 - Group Project, Part B
 # Predicting disruption duration on the Dutch rail network
 #
 # Group 1: Ruben Ezinga, Jesse Fleischmann, Max Lukas, Mart Spierings,
@@ -59,7 +59,7 @@
 #   step and can explain every result.
 
 
-##### 0. Setup #####
+# 0. Setup
 
 required_packages <- c("glmnet", "ranger", "xgboost", "Matrix")
 missing_packages <- required_packages[!vapply(required_packages, requireNamespace,
@@ -89,7 +89,7 @@ print_section <- function(section_title) cat("\n=====", section_title, "=====\n"
 run_started_at <- Sys.time()
 
 
-##### 1. Data cleaning #####
+# 1. Data cleaning
 # Report Step 4 "Preparation of the data", Appendix B.
 # Twelve rules are applied in a fixed order. A record is excluded at the first
 # rule it fails; doubtful records are excluded, never corrected with an
@@ -355,7 +355,7 @@ print(cleaning_audit[, c("step", "description", "rows_removed_in_this_step", "ro
 cat("Kept", nrow(clean_records), "of", n_records, "records\n")
 
 
-##### 2. Descriptive analysis #####
+# 2. Descriptive analysis
 # Report Step 4 "Descriptive analysis", Appendix F.
 # Produces report Figure 1, Tables F1 to F3 and Figures F1 to F3.
 print_section("2. Descriptive analysis")
@@ -666,7 +666,7 @@ mtext("narrow bars on the left: starts between 01:00 and 05:00",
 invisible(dev.off())
 
 
-##### 3. Target: 102 ten-minute duration classes #####
+# 3. Target: 102 ten-minute duration classes
 # Report Steps 1 and 3.
 # Classes [0, 10), [10, 20), ..., [1000, 1010) and an open final class of
 # 1,010 minutes or more. The cut-off of the open class is chosen on the
@@ -709,7 +709,7 @@ stopifnot(identical(assign_duration_class(c(9, 10, 19, 20, 1009, 1010, 1440)),
 cat("Open class from", selected_cutoff, "minutes;", N_CLASSES, "classes\n")
 
 
-##### 4. Feature preparation #####
+# 4. Feature preparation
 # Report Step 4 "Features and leakage", Appendix A.
 # All features come from the clean table. End time, duration and the
 # statistical cause are never features. Everything that is learned (category
@@ -897,7 +897,7 @@ prepare_split <- function(train_years, validation_year, test_year = TEST_YEAR,
 }
 
 
-##### 5. Evaluation measures #####
+# 5. Evaluation measures
 # Report Step 5 "Training and evaluation".
 # Every model returns a probability for each of the 102 classes. The primary
 # measure is log loss: the average of -log(probability given to the class that
@@ -988,7 +988,7 @@ bootstrap_by_day <- function(loss_difference, dates, n_resamples = 500) {
 }
 
 
-##### 6. Models #####
+# 6. Models
 # Report Step 5 "Models".
 # Each model has a fit function and a predict function. Every predict function
 # returns a matrix of 102 class probabilities per disruption. No model may give
@@ -1187,7 +1187,7 @@ tree_models <- list(
 FEATURE_SETS <- c("time_only", "archived_context")
 
 
-##### 7. Tuning on two forward folds #####
+# 7. Tuning on two forward folds
 # Report Step 5, Appendix C (Table C2).
 # Every model is tuned on a small fixed grid with two forward folds:
 #   fold 1: train 2011-2021, predict 2022
@@ -1270,7 +1270,7 @@ selected_lambda <- function(feature_set) {
 }
 
 
-##### 8. Validation on 2024 #####
+# 8. Validation on 2024
 # Report Step 5 "Validation 2024", Appendix C.
 # All models are trained on 2011-2023 with their chosen setting and compared on
 # 2024. Because of the registration break in 2017 (report Step 2), the
@@ -1357,7 +1357,7 @@ save_table(table_C1, "C1_validation_2024.csv")
 print(table_C1, row.names = FALSE)
 
 
-##### 9. Model choice and final test on 2025 #####
+# 9. Model choice and final test on 2025
 # Report Step 5 "Final test 2025" and "Preferred model".
 # Rule fixed before the test: per information scenario, the model with the
 # lowest 2024 log loss. The two chosen models are NOT compared with each other,
@@ -1414,7 +1414,7 @@ test_gains <- do.call(rbind, lapply(names(model_baseline_pairs), function(model_
 print(test_gains, row.names = FALSE)
 
 
-##### 10. Report tables and figures #####
+# 10. Report tables and figures
 # Report Step 5, Appendices C, D and E.
 print_section("10. Report tables and figures")
 
@@ -1630,7 +1630,7 @@ draw_confusion_panel(confusion_matrices$random_forest, colour_context,
 invisible(dev.off())
 
 
-##### 11. Numbers in the text and notes of the report #####
+# 11. Numbers in the text and notes of the report
 # A few numbers in the text of the report, and in the notes under its tables and
 # figures, are not printed by sections 1 to 10. They are computed and printed
 # here, in the order of the report. Nothing here changes a model, the model

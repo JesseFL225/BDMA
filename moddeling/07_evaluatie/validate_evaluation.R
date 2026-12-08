@@ -1,4 +1,4 @@
-##### Step 07: checks of the shared evaluator #####
+# Step 07: checks of the shared evaluator
 # Tests evaluate_predictions() on artificial predictions only: known answers
 # for log loss, accuracy, macro-F1, within one class and the confusion
 # matrix, and refusal of every kind of invalid input. No real outcome is
@@ -8,7 +8,7 @@
 # Writes the checks and synthetic metrics to moddeling/07_evaluatie/output/.
 
 
-##### 1. Setup #####
+# 1. Setup
 
 source("moddeling/07_evaluatie/evaluate.R")
 # Files this script must not change: the clean data, Step 01 and Step 02.
@@ -37,7 +37,7 @@ make_fixture <- function(true_classes, probabilities) {
 }
 
 
-##### 2. Four disruptions with known answers #####
+# 2. Four disruptions with known answers
 
 fixture_probabilities <- matrix(0, 4, 102)
 fixture_probabilities[1, c(1, 2)] <- c(.8, .2)
@@ -72,7 +72,7 @@ check(result$ordinal_summary$n[result$ordinal_summary$subset == "true_open_ended
 check(identical(fixture_table, original_table), "Evaluator leaves input unchanged")
 
 
-##### 3. Special cases: perfect, uniform and zero probability #####
+# 3. Special cases: perfect, uniform and zero probability
 
 perfect <- evaluate_predictions(make_fixture(1:102, diag(102)))
 check(perfect$summary$log_loss == 0 && perfect$summary$accuracy == 1 &&
@@ -100,7 +100,7 @@ for (model_name in c("baseline", "multinomial_logistic", "random_forest", "gradi
 }
 
 
-##### 4. Invalid input must be refused #####
+# 4. Invalid input must be refused
 
 expect_rejection <- function(prediction_table, message_pattern, description, ...) {
   error_message <- tryCatch({
@@ -170,7 +170,7 @@ expect_rejection(fixture_table, "allow_test", "Reject invalid test-unlock argume
 check(identical(hashes_before, tools::md5sum(protected_files)), "Clean dataset, Step 01 and Step 02 unchanged")
 
 
-##### 5. Save the checks and the synthetic metrics #####
+# 5. Save the checks and the synthetic metrics
 
 output_folder <- "moddeling/07_evaluatie/output"
 dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)

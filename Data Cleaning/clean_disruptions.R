@@ -1,4 +1,4 @@
-##### Data cleaning: a reproducible, conservative selection of domestic disruptions #####
+# Data cleaning: a reproducible, conservative selection of domestic disruptions
 # Reads the raw Rijden de Treinen file, applies 12 exclusion rules in a fixed
 # order and writes the clean data set that all models use. Base R only.
 # Run from the repository root:
@@ -11,7 +11,7 @@
 # on another machine keeps the hash that run_all.R checks.
 
 
-##### 1. Settings #####
+# 1. Settings
 
 max_duration_minutes <- 1440   # Analysis scope: at most 24 hours; not proof of error.
 max_difference_minutes <- 1    # Allows rounding to whole minutes.
@@ -22,7 +22,7 @@ clean_data_path <- "data/disruptions_2011_2025_clean.csv"
 expected_raw_rows <- 62540     # The raw file is never changed; fewer rows mean an incomplete read.
 
 
-##### 2. Read the raw data #####
+# 2. Read the raw data
 
 stopifnot(file.exists(raw_data_path))
 dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)
@@ -61,7 +61,7 @@ split_comma_list <- function(values) {
 }
 
 
-##### 3. Rules 5 and 6: domestic routes only #####
+# 3. Rules 5 and 6: domestic routes only
 
 # Explicit endpoint allowlist: unknown future endpoints are quarantined, never
 # silently assumed to be Dutch. Bad Nieuweschans and Oldenzaal are Dutch.
@@ -124,7 +124,7 @@ unresolved_route <- vapply(seq_len(number_of_records), function(record_number) {
 }, logical(1))
 
 
-##### 4. Rules 3 and 4: test and information messages #####
+# 4. Rules 3 and 4: test and information messages
 
 # Explicit test and information-only patterns, not generic words like "werkzaamheden".
 message_text <- apply(records[, c("ns_lines", "rdt_lines", "cause_nl", "cause_en",
@@ -137,7 +137,7 @@ information_message <- grepl(paste(c("reisplanner", "reisinformatie", "vertrekti
  empty_if_missing(records$ns_lines), ignore.case = TRUE)
 
 
-##### 5. Rules 7 to 12: times, durations and years #####
+# 5. Rules 7 to 12: times, durations and years
 
 # Detect ambiguous and nonexistent local times rather than silently picking a
 # daylight-saving fold.
@@ -165,7 +165,7 @@ source_year <- suppressWarnings(as.integer(records$source_year))
 start_year <- as.integer(format(start_moment, "%Y", tz = local_timezone))
 
 
-##### 6. Apply the 12 rules in a fixed order #####
+# 6. Apply the 12 rules in a fixed order
 
 is_invalid_id <- is.na(records$rdt_id) | !grepl("^[1-9][0-9]*$", empty_if_missing(records$rdt_id))
 exact_duplicate <- duplicated(records)
@@ -215,7 +215,7 @@ all_exclusion_reasons <- apply(exclusion_flags, 1, function(record_flags) {
 })
 
 
-##### 7. Build the clean data set and the logs #####
+# 7. Build the clean data set and the logs
 
 clean <- records[is_kept, ]
 clean$duration_minutes <- reported_duration[is_kept]
@@ -265,7 +265,7 @@ stopifnot(nrow(clean) + nrow(excluded) == number_of_records, !anyDuplicated(clea
  all(clean$long_disruption == as.integer(clean$duration_minutes > 60)))
 
 
-##### 8. Save the clean data, the logs and the report #####
+# 8. Save the clean data, the logs and the report
 
 # On another machine or R version a few values of difference_minutes are
 # written with one digit more or less. The data are the same, but the file's
