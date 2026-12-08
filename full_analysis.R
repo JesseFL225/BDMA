@@ -659,7 +659,7 @@ draw_entropy_chart(start_hours_entropy,
   chart_title = paste0("Start hour: information gain ",
                        format(round(gain_table$information_gain_bits[2], 2), nsmall = 2), " bits"),
   x_label = "Share of the disruptions (one bar per start hour, 0 to 23)", y_label = "")
-mtext("narrow bars on the left: starts between 01:00 and 05:00",
+mtext("low bars on the left: starts between 01:00 and 05:59",
       side = 3, line = 0.1, adj = 0, cex = 0.7)
 invisible(dev.off())
 
