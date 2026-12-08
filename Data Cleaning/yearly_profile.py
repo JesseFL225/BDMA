@@ -11,29 +11,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "Data Cleaning/output/yearly_profile.csv"
 
-retention = {r["year"]: r for r in csv.DictReader(open(ROOT / "Data Cleaning/output/yearly_retention.csv"))}
+# Raw and kept records per year, from the cleaning script.
+retention = {record["year"]: record for record in csv.DictReader(open(ROOT / "Data Cleaning/output/yearly_retention.csv"))}
+# Durations and cause-group counts per start year of the clean data.
 durations, causes = defaultdict(list), defaultdict(Counter)
-with open(ROOT / "data/disruptions_2011_2025_clean.csv", encoding="utf-8") as f:
-    for r in csv.DictReader(f):
-        durations[r["start_year"]].append(float(r["duration_minutes"]))
-        causes[r["start_year"]][r["cause_group"]] += 1
+with open(ROOT / "data/disruptions_2011_2025_clean.csv", encoding="utf-8") as clean_file:
+    for record in csv.DictReader(clean_file):
+        durations[record["start_year"]].append(float(record["duration_minutes"]))
+        causes[record["start_year"]][record["cause_group"]] += 1
 
+# One row per year: retention, median duration, share over 60 minutes and causes.
 rows = []
 for year in sorted(durations):
-    d, c, n = durations[year], causes[year], len(durations[year])
-    top, top_n = c.most_common(1)[0]
+    year_durations, year_causes, number_of_disruptions = durations[year], causes[year], len(durations[year])
+    top_cause, top_cause_count = year_causes.most_common(1)[0]
     rows.append(dict(
-        year=year, raw_rows=retention[year]["raw_rows"], clean_rows=n,
+        year=year, raw_rows=retention[year]["raw_rows"], clean_rows=number_of_disruptions,
         retained_pct=retention[year]["retained_pct"],
-        median_duration_min=statistics.median(d),
-        pct_over_60_min=round(100 * sum(x > 60 for x in d) / n, 1),
-        top_cause_group=top, top_cause_group_pct=round(100 * top_n / n, 1),
-        pct_infrastructure=round(100 * c["infrastructure"] / n, 1),
-        pct_rolling_stock=round(100 * c["rolling stock"] / n, 1),
-        pct_unknown_cause=round(100 * c["unknown"] / n, 1),
+        median_duration_min=statistics.median(year_durations),
+        pct_over_60_min=round(100 * sum(duration > 60 for duration in year_durations) / number_of_disruptions, 1),
+        top_cause_group=top_cause, top_cause_group_pct=round(100 * top_cause_count / number_of_disruptions, 1),
+        pct_infrastructure=round(100 * year_causes["infrastructure"] / number_of_disruptions, 1),
+        pct_rolling_stock=round(100 * year_causes["rolling stock"] / number_of_disruptions, 1),
+        pct_unknown_cause=round(100 * year_causes["unknown"] / number_of_disruptions, 1),
     ))
-with OUT.open("w", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
+with OUT.open("w", newline="") as output_file:
+    writer = csv.DictWriter(output_file, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
 print(f"Wrote {OUT.relative_to(ROOT)} ({len(rows)} years)")

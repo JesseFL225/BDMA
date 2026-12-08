@@ -6,7 +6,7 @@ The story behind these steps, with every decision point and its reason, is in
 [docs/PROCESS.md](../docs/PROCESS.md). Numbers and finishing instructions are in
 [docs/HANDOVER.md](../docs/HANDOVER.md). A file-by-file map is in [AGENTS.md](../AGENTS.md).
 
-Status 13 November 2026: **all steps completed, final test on 2025 done.**
+Status 7 December 2026: **all steps completed, final test on 2025 done (13 November).**
 Where a step README still says 2025 is "locked", it describes the situation during that step.
 
 ## Steps in execution order
@@ -68,13 +68,18 @@ steps 02 and 07 for the full API.
 **Safe single entry point (use this):**
 
 ```sh
-Rscript moddeling/run_all.R    # ~40 s: frozen-hash check, all checks, report inputs; no training
+Rscript moddeling/run_all.R    # ~1 min: frozen-hash check, all checks, report inputs; no training
 ```
+
+**The whole analysis in one script:** `Rscript full_analysis.R` in the repository root
+reruns the analysis behind the report from the raw data, with every report table and figure
+(about 15 to 25 minutes). It writes only to `full_analysis_output/` and leaves the frozen
+files alone.
 
 The commands below retrain models. Retraining steps 05 and 13 overwrites model files
 that are frozen for the 2025 test, so only do that in a separate copy of the repository.
 
-R 4.4–4.5. Base R is enough for steps 01, 02, 03 and 07. Also needed: `glmnet`
+R 4.3 or newer (the results were made with R 4.4.2 and 4.5.2). Base R is enough for steps 01, 02, 03 and 07. Also needed: `glmnet`
 (step 04, verified 4.1-10), `ranger` and `xgboost` (steps 05, 06, 08, 10, 11, 13).
 Python 3 (standard library) for the verification scripts and step 15.
 
@@ -82,8 +87,10 @@ Python 3 (standard library) for the verification scripts and step 15.
 # 0. Packages (optional; installs ranger/xgboost into the Git-ignored .R-library/)
 Rscript moddeling/05_random_forest/install_dependencies.R
 
-# 1. Data (only needed to rebuild the clean CSV)
+# 1. Data. The committed clean CSV is the input of all models; the cleaning script
+#    replaces it only if the cleaned data differ, so its hash stays the same.
 Rscript "Data Cleaning/clean_disruptions.R"
+Rscript "Data Cleaning/test_clean_disruptions.R"
 python3 "Data Cleaning/yearly_profile.py"
 
 # 2. Shared basis, baselines and logistic regression (Mart)
@@ -93,7 +100,7 @@ Rscript moddeling/03_baselines/run_baselines.R
 Rscript moddeling/04_logistic_regression/run_logistic_regression.R
 
 # 3. Tree models and error analysis (Oliver); uses the outputs of steps 03/04
-Rscript moddeling/run_oliver.R        # = steps 05, 06 and 08 in sequence
+Rscript moddeling/run_tree_models.R   # = steps 05, 06 and 08 in sequence
 
 # 4. Development experiments
 Rscript moddeling/10_regressie_experiment/run_regression.R
@@ -104,15 +111,19 @@ python3 moddeling/13_survival/verify_predictions.py
 # 5. Final test: do NOT re-run. Only verify the saved results:
 python3 moddeling/09_modelkeuze_en_test/verify_saved_test.py
 
-# 6. Linkage pilot (the first command needs internet; 12 small files)
+# 6. Linkage pilot (the first command needs internet; 12 small files, about 172 KB,
+#    from trein.fwrite.org, stored in the Git-ignored data/external/ndov_pilot/)
 python3 -u moddeling/15_koppelpilot/download.py
 python3 moddeling/15_koppelpilot/test_pilot.py
 python3 moddeling/15_koppelpilot/pilot.py
 python3 moddeling/15_koppelpilot/report.py
+
+# 7. Report tables and figures (also rebuilt by run_all.R)
+Rscript moddeling/16_report_inputs/make_report_inputs.R
 ```
 
-Preferably use a fresh R session per step. Retraining the trees and the survival model
-can take a long time. `final_test.R` refuses to run once
+Preferably use a fresh R session per step. Retraining everything takes about 16 minutes
+on two cores. `final_test.R` refuses to run once
 `09_modelkeuze_en_test/output/TEST_OUTCOMES_OPENED.txt` exists; do not delete that
 file. After retraining, model-file hashes can differ even when predictions are
 identical. Do not overwrite the frozen provenance in step 09.

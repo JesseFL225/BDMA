@@ -45,7 +45,7 @@ must **not** do, which misunderstandings are common, and what every folder and f
    hash-checked to prove the 2025 test used exactly this code. Their explanation lives in
    `moddeling/16_report_inputs/README.md` (code guide) instead. Also do not overwrite
    `*_before_labels.csv.gz` or `prediction_hashes_before_labels.csv`.
-7. After any change, run `Rscript moddeling/run_all.R` (~40 s, no training). It checks
+7. After any change, run `Rscript moddeling/run_all.R` (~1 min, no training). It checks
    the frozen hashes, re-runs every automated check and rebuilds the report inputs.
 8. Commit or push only when the user asks.
 
@@ -58,6 +58,7 @@ must **not** do, which misunderstandings are common, and what every folder and f
 | Data from 2011–2016 | Only 5–16% per year survived cleaning, mostly long infrastructure disruptions. A different population from 2017+ (`Data Cleaning/output/yearly_profile.csv`). |
 | Folder numbers 01–15 | Not the execution order. Actual: 01→02→07→03→04→05→06→08→10→11→12→13→09→14→15. |
 | "2025 is locked" in a step README | The situation during that step. The final test was run afterwards in step 09. |
+| Two pipelines: `moddeling/` and `full_analysis.R` | The step folders are the frozen record of the 2025 test. `full_analysis.R` reruns the same analysis in one script for the report and the code submission; its Tables 1, C1 and D1 match the frozen results. |
 | Ordinal advice in `12_modelstrategie/` | Superseded by survival (step 13). Kept as a record of the discussion. |
 | 2024 results | Validation, used repeatedly. **Not** an independent test; only 2025 is. |
 | Two chosen models (survival and forest) | Two information scenarios (time-only and archived context). The **preferred model is the random forest** (lowest validation log loss of all 12 combinations), on condition that the cause is known at the first message. Survival is the time-only fallback: calibrated but weak at ranking (AUC 0.57). See REPORT_INPUTS.md. |
@@ -105,6 +106,8 @@ must **not** do, which misunderstandings are common, and what every folder and f
 | Review of the data preparation | `descriptive data analysis/REVIEW_data_preparation.md`, `clean_analysis_output/review_checks.csv` |
 | Decision-level test results (Brier, AUC per threshold) | `moddeling/16_report_inputs/output/table5_test_decision_level.csv` |
 | Feature dictionary (variables used) | `moddeling/16_report_inputs/output/table1_feature_dictionary.csv` |
+| Every table and figure of the report, from one script | `full_analysis_output/` (made by `full_analysis.R`; file names start with the report label, for example `C1_validation_2024.csv`, `figure_E1_confusion_matrix_2025.png`) |
+| Every number the report quotes outside its tables (text, notes under tables and figures, pilot counts) | `full_analysis_output/report_extra_numbers.csv` (section 11 of `full_analysis.R`) |
 
 Do not load the large `*_predictions.csv.gz` and `*_before_labels.csv.gz` files into
 your context: they hold per-row probabilities (102 columns). Use the summary CSVs.
@@ -119,7 +122,12 @@ from the repository root. Typical script roles: `run_*.R` = run the whole step;
 what was checked and with which package versions.
 
 **Root**
-- `README.md`: entry point for humans. `AGENTS.md`: this file. `CLAUDE.md`: imports this file for Claude Code.
+- `README.md`: entry point for humans. `AGENTS.md`: this file.
+- `full_analysis.R`: the whole analysis behind the report in one script, from the raw data to every
+  report table and figure (about 15 to 25 minutes). It writes only to `full_analysis_output/` and
+  leaves the frozen files alone. It reproduces the final test with the model choice made on 2024
+  inside the script (a `stopifnot` checks it is the report's choice); nothing is chosen or tuned on 2025.
+- `.gitattributes`: turns off line-ending conversion, so the frozen hashes also match on Windows.
 - `Train-disruptions.Rproj`: RStudio project. `.gitignore`: excludes model caches, local packages and downloads.
 
 **`report/`**: `B2-B5_writing_guide.md` (per step: must mention, if there is room, avoid,
@@ -171,7 +179,7 @@ figures and sources), `README.md` (status per section and checklist for the edit
 | `15_koppelpilot/` | `download.py`, `pilot.py`, `report.py`, `test_pilot.py`; links first NS messages to disruptions on 3 days; `output/PILOT_REPORT.md` |
 | `16_report_inputs/` | `REPORT_INPUTS.md` (what to write per report section), `make_report_inputs.R` (all report figures/tables from saved results, 18 checks), `README.md` (code guide for the frozen files); `output/` = fig1–fig6, table1–table5 |
 | `run_all.R` | **Safe single entry point:** frozen-hash check, review checks and descriptive analysis of the clean data, all automated checks, re-verification, report inputs. No training |
-| `run_oliver.R` | Retrains steps 05, 06 and 08 (overwrites frozen models: only in a separate copy) |
+| `run_tree_models.R` | Retrains steps 05, 06 and 08 (overwrites frozen models: only in a separate copy) |
 
 Git-ignored and therefore not in the repository: `output/models/` (fitted models,
 rebuilt by the scripts), `.R-library/` (local packages), `data/external/` (pilot

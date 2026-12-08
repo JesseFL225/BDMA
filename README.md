@@ -4,8 +4,9 @@ At the start of a train disruption we predict a probability distribution over 10
 ten-minute intervals (the last one: ≥ 1010 minutes). Data: Rijden de Treinen,
 2011–2025, 44,248 selected domestic disruptions.
 
-**Status (13 November 2026):** modelling completed and final test on 2025 done.
-The report, presentation and code submission still need to be finished.
+**Status (7 December 2026):** modelling completed and final test on 2025 done
+(13 November 2026). The code is complete; the report and the presentation are being
+finalised.
 
 ## Start here
 
@@ -49,25 +50,52 @@ analysis). They were kept because scripts refer to them; see the glossary in AGE
 
 ## Quick start
 
-From this folder, with R 4.4 or newer:
+You need R (4.3 or newer), the R packages glmnet, ranger and xgboost, and Python 3
+(standard library only). Install the packages once from R:
+
+```r
+install.packages(c("glmnet", "ranger", "xgboost"))
+```
+
+Then, from this folder:
 
 ```sh
-Rscript moddeling/run_all.R   # ~45 s: checks everything and rebuilds all report figures/tables
+Rscript moddeling/run_all.R   # ~1 min: checks everything and rebuilds all report figures/tables
 ```
 
 It verifies that the code, data and models used for the final test are unchanged,
 re-runs every automated check (including the review checks of the clean data),
 re-verifies the saved predictions and regenerates `moddeling/16_report_inputs/output/`
-and `descriptive data analysis/clean_analysis_output/`. It trains no models.
+and `descriptive data analysis/clean_analysis_output/`. It trains no models and needs
+only xgboost of the three packages.
 
-The full order and required packages are in [moddeling/README.md](moddeling/README.md).
+**The whole analysis in one script.** [full_analysis.R](full_analysis.R) contains the
+complete analysis behind the report, from the raw data to every report table and figure,
+including every number the report quotes outside its tables (section 11). It
+takes about 15 to 25 minutes and writes only to `full_analysis_output/`, so it leaves the
+files that are frozen for the final test alone. It reproduces the final test with the model
+choice made on 2024 inside the script; nothing is chosen or tuned on 2025.
+
+The full order is also in [moddeling/README.md](moddeling/README.md).
 Do not re-run the final test (`final_test.R`): 2025 has been used once and stays that way.
+
+**Versions used.** Steps 02, 03, 04 and 07 ran on R 4.5.2 with glmnet 4.1-10 and
+Matrix 1.7-4; the other steps and the final test ran on R 4.4.2 with ranger 0.18.0 and
+xgboost 3.2.1.1. With other versions, baselines, logistic regression and the survival
+models reproduce to four decimals; the random forest and XGBoost can differ in the third
+decimal.
+
+**Data used.** The raw and clean data are in `data/`. The 12 small files of the linkage
+pilot (Step 15, about 172 KB) are not in the repository: `moddeling/15_koppelpilot/download.py`
+fetches them from the NDOV archive at trein.fwrite.org and records their SHA-256 hashes in
+`moddeling/15_koppelpilot/output/download_manifest.json`.
 
 ## Team and source
 
-Jesse (data supply), Mart (exploration, target, shared preparation and evaluation,
-baselines, logistic regression), Oliver (cleaning, tree models, error analysis,
-experiments, survival, final test, source research), Max (review of the data
-preparation, descriptive analysis of the clean data).
+Team: Jesse Fleischmann, Max Lukas, Mart Spierings, Oliver Rubbens and Ruben Ezinga.
+Contributions to the code: Jesse (data supply), Mart (exploration, target, shared
+preparation and evaluation, baselines, logistic regression), Oliver (cleaning, tree
+models, error analysis, experiments, survival, final test, source research), Max (review
+of the data preparation, descriptive analysis of the clean data, code review).
 Data: [Rijden de Treinen](https://www.rijdendetreinen.nl/open-data/treinstoringen), CC BY 4.0.
 AI assistance was used for code, analysis and documentation.

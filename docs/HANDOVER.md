@@ -191,7 +191,7 @@ and model choice; 7 final test; 8 errors and uncertainty; 9 limitations;
 in REPORT_INPUTS.md).
 
 **Code.** Submit the repository with the root README as entry point. The single safe
-entry point for graders is `Rscript moddeling/run_all.R` (~40 s, no training). Never edit
+entry point for graders is `Rscript moddeling/run_all.R` (~1 min, no training). Never edit
 the files in `frozen_manifest.csv`, not even comments. Model caches
 (`output/models/`) are local and Git-ignored; the scripts rebuild them. An unchanged
 reproduction is fine, but a new model choice on 2025 is not. `final_test.R` refuses a

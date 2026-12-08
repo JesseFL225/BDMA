@@ -9,10 +9,12 @@ Rebuild the clean dataset from the repository root with:
 Rscript "Data Cleaning/clean_disruptions.R"
 ```
 
-Rebuild only in a separate copy of the repository. On another machine or R version a few
-`difference_minutes` values are written with one digit more or less. The data stay the same,
-but the MD5 of the clean file changes and `moddeling/run_all.R` then stops with "Frozen files
-changed". If the file was overwritten, restore it with
+The committed clean file is the input of all models and is frozen for the 2025 test. The
+cleaning script therefore writes the new clean data to a temporary file first and replaces
+the committed file only if `all.equal()` finds a difference larger than a tolerance of 1e-9.
+On another machine or R version a few `difference_minutes` values are written with one digit
+more or less; the data stay the same, so the committed file and its MD5 are kept and
+`moddeling/run_all.R` still passes. If the file was overwritten anyway, restore it with
 `git checkout -- data/disruptions_2011_2025_clean.csv`. Run R in a UTF-8 locale: the script
 stops when it reads fewer than 62,540 raw records.
 
