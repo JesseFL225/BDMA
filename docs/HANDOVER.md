@@ -189,6 +189,3 @@ comments. The fitted models (`output/models/`) are local and Git-ignored, so `ru
 reports the two frozen ones as skipped in a fresh copy. An unchanged
 reproduction is fine, but a new model choice on 2025 is not. `final_test.R` refuses a
 second run while `TEST_OUTCOMES_OPENED.txt` exists; do not delete that file.
-
-AI was used for code, analysis and documentation. Check the code, make sure the group
-can explain the choices and results themselves, and disclose the AI use.

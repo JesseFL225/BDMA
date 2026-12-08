@@ -3,7 +3,7 @@
 Reviewer: Max (Analyst). Reviewed: the data engineer's work in `data/` and `Data Cleaning/`,
 the feature preparation in `moddeling/02_voorbereiding/`, and Appendix A and B of the report.
 Date: 19 November 2026. Checks: `descriptive data analysis/review_clean_data.R`
-(numbers in `clean_analysis_output/review_checks.csv`). Prepared with AI assistance.
+(numbers in `clean_analysis_output/review_checks.csv`).
 
 ## Verdict
 

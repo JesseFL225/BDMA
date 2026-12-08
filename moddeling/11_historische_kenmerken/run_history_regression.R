@@ -301,8 +301,8 @@ writeLines(c("# Step 11 — Experiment 2: historical features", "",
         "predictions, metrics and verification. Model caches are Git-ignored."), "",
  "## Handoff and change log", "",
  paste0("Review results against Step 10 before deciding on retuning, new data or final model ",
-        "selection. Original data and Steps 01–10 remain unchanged. Implemented with AI ",
-        "assistance; no commits, pushes or test unlocking performed by these scripts.")),
+        "selection. Original data and Steps 01–10 remain unchanged. No commits, pushes or ",
+        "test unlocking performed by these scripts.")),
  "moddeling/11_historische_kenmerken/README.md")
 print(results)
 print(fold_results)

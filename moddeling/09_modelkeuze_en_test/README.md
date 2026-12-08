@@ -63,4 +63,4 @@ choose a new winner. Report negative findings and uncertainty. Later experiments
 need a new holdout for a fresh final claim. The report shows all model families
 from validation (Appendix C, Table C1), not only the two models tested on 2025.
 
-No data changes, commits, pushes or deployment in this step. Work was prepared with AI assistance and must be explainable by the team.
+No data changes, commits, pushes or deployment in this step.

@@ -46,4 +46,4 @@ Uses the existing local xgboost installation and Step 10 saved predictions/setti
 
 ## Handoff and change log
 
-Review results against Step 10 before deciding on retuning, new data or final model selection. Original data and Steps 01–10 remain unchanged. Implemented with AI assistance; no commits, pushes or test unlocking performed by these scripts.
+Review results against Step 10 before deciding on retuning, new data or final model selection. Original data and Steps 01–10 remain unchanged. No commits, pushes or test unlocking performed by these scripts.

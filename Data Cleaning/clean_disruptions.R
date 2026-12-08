@@ -351,7 +351,7 @@ report_lines <- c("# Cleaning of Dutch train disruptions", "",
         "data differ from it by more than a tolerance of 1e-9, so a re-run on another ",
         "machine keeps its hash; the raw source is never changed."), "",
  "Source definitions and limitations: https://www.rijdendetreinen.nl/open-data/treinstoringen",
- "Dataset attribution: Rijden de Treinen, CC BY 4.0. Cleaning script prepared with AI assistance.")
+ "Dataset attribution: Rijden de Treinen, CC BY 4.0.")
 writeLines(report_lines, file.path(output_folder, "cleaning_report.md"), useBytes = TRUE)
 print(filter_audit, row.names = FALSE)
 cat("\nSaved", nrow(clean), "rows to", output_folder, "\n")

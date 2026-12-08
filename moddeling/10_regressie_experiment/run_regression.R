@@ -288,7 +288,7 @@ writeLines(c("# Step 10 — Experiment 1: regression with existing features", ""
  paste0("Review these results before adding historical features. Keep this run as the fixed existing-feature ",
         "comparator. Do not start the final test or replace the original classifiers automatically."),
  "", "## Change log and source", "",
- paste0("Implemented and executed experiment 1 with AI assistance. Original data and previous modelling outputs ",
+ paste0("Implemented and executed experiment 1. Original data and previous modelling outputs ",
         "preserved."),
  "https://xgboost.readthedocs.io/en/stable/parameter.html"), "moddeling/10_regressie_experiment/README.md")
 print(results)

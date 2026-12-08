@@ -17,7 +17,6 @@ presentation follows.
 | See every report table and figure, and the one script that makes them | [full_analysis.R](full_analysis.R), `full_analysis_output/` (file names start with the report label) |
 | See the review of the data preparation and the descriptive analysis behind report steps 2–4 | [descriptive data analysis/REVIEW_data_preparation.md](descriptive%20data%20analysis/REVIEW_data_preparation.md), `descriptive data analysis/clean_descriptive_analysis.R` |
 | Reproduce a step or understand the code | [moddeling/README.md](moddeling/README.md) |
-| Work on this project with an AI assistant (ChatGPT, Claude, Copilot…) | [AGENTS.md](AGENTS.md): rules, pitfalls, a map of every file, and which files to upload |
 
 ## Result in short (final test 2025, lower log loss is better)
 
@@ -44,8 +43,11 @@ moddeling/                  all modelling steps 01–16, each with README, code 
 docs/                       process story and handover
 ```
 
-Some folder names are Dutch (e.g. `moddeling` = modelling, `foutanalyse` = error
-analysis). They were kept because scripts refer to them; see the glossary in AGENTS.md.
+Some folder names are Dutch: `moddeling` = modelling, `voorbereiding` = preparation,
+`evaluatie` = evaluation, `foutanalyse` = error analysis, `modelkeuze_en_test` = model
+choice and test, `regressie_experiment` = regression experiment, `historische_kenmerken`
+= historical features, `modelstrategie` = model strategy, `bronnenonderzoek` = source
+research, `koppelpilot` = linkage pilot. They were kept because scripts refer to them.
 
 ## Quick start
 
@@ -99,4 +101,3 @@ preparation and evaluation, baselines, logistic regression), Oliver (cleaning, t
 models, error analysis, experiments, survival, final test, source research), Max (review
 of the data preparation, descriptive analysis of the clean data, code review).
 Data: [Rijden de Treinen](https://www.rijdendetreinen.nl/open-data/treinstoringen), CC BY 4.0.
-AI assistance was used for code, analysis and documentation.

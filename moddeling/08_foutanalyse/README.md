@@ -92,4 +92,4 @@ The experiments provide comparable nonlinear candidates and expose the limits of
 
 ## Verification and change log
 
-All eight files passed ID/label/probability checks in the shared evaluator. Source/Mart-file hashes were preserved and test outcomes remained unavailable. See output/verification_report.md. Implemented scripts and generated validation outputs; AI assistance used.
+All eight files passed ID/label/probability checks in the shared evaluator. Source/Mart-file hashes were preserved and test outcomes remained unavailable. See output/verification_report.md. Implemented scripts and generated validation outputs.

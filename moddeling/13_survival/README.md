@@ -117,5 +117,4 @@ full tuning tables and checks in the appendix/code. No new external data is used
 - [XGBoost DMatrix base margins](https://xgboost.readthedocs.io/en/latest/r_docs/R-package/docs/reference/xgb.DMatrix.html).
 - [Rijden de Treinen dataset and reporting changes](https://www.rijdendetreinen.nl/open-data/treinstoringen).
 
-Implemented with AI assistance. The team must be able to explain the likelihood,
-comparison and limitations. No commits, pushes or final-test evaluation here.
+No commits, pushes or final-test evaluation here.

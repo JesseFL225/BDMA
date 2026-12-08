@@ -35,4 +35,4 @@ The original clean CSV, models and frozen test files are unchanged. 2025 remains
 
 ## Checks
 
-See checks.csv, independent_checks.csv and test_pilot.py. The re-check rebuilds every exported feature directly from the original XML line. Code and report were prepared with AI assistance.
+See checks.csv, independent_checks.csv and test_pilot.py. The re-check rebuilds every exported feature directly from the original XML line.

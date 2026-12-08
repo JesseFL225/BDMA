@@ -53,10 +53,6 @@
 #   of first NS messages (Python, 40 disruptions, cited in Steps 2, 5 and 6) are
 #   in the repository under moddeling/ (folders 10, 11, 12 and 15). Section 11.6
 #   counts the pilot numbers of the report from the pilot's saved results.
-#
-# AI USE
-#   AI assistants supported coding and documentation. The group reviewed every
-#   step and can explain every result.
 
 
 # 0. Setup

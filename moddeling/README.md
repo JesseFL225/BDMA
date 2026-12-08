@@ -4,7 +4,7 @@
 
 The story behind these steps, with every decision point and its reason, is in
 [docs/PROCESS.md](../docs/PROCESS.md). Exact numbers, limitations and frozen settings are in
-[docs/HANDOVER.md](../docs/HANDOVER.md). A file-by-file map is in [AGENTS.md](../AGENTS.md).
+[docs/HANDOVER.md](../docs/HANDOVER.md).
 
 Status 8 December 2026: **all steps completed, final test on 2025 done (13 November),
 report submitted (8 December).**

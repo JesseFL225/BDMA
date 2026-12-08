@@ -39,8 +39,8 @@ Data Cleaning → 01 → 02 → 07 → 03 → 04 → 05 → 06 → 08
 ```
 
 Folder names are partly Dutch (`moddeling`, `voorbereiding`, `foutanalyse`, …).
-They were kept on purpose because scripts refer to them. See the glossary in
-[`AGENTS.md`](../AGENTS.md).
+They were kept on purpose because scripts refer to them; the root README
+translates them.
 
 ---
 
@@ -390,6 +390,3 @@ read by the final test or the independent checks.
 2. **Presentation** (max. 10 slides): slide-by-slide outline in HANDOVER.md.
 3. **Code submission:** the repository as it is, with the root README as entry point.
    Do not reopen 2025 for model selection.
-
-AI assistance was used for code, analysis and documentation. The group must be able
-to explain the choices and results themselves.

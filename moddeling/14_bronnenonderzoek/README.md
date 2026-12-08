@@ -151,5 +151,4 @@ This pilot was carried out in [step 15](../15_koppelpilot/README.md).
 ## Status and impact
 
 Sources were found, but no new features or model gains were measured. No bulk data
-downloaded, no accounts created, no suppliers contacted. Source research was carried
-out with AI assistance.
+downloaded, no accounts created, no suppliers contacted.

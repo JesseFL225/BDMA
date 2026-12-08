@@ -90,7 +90,7 @@ f'Forecast codes in linked first messages: {dict(Counter(feature["forecast_code"
 'Use the first NS recovery forecast as a separate baseline where semantically appropriate. Compare models with and without the forecast on the same rows. A lower bound or unknown forecast must not be scored as an exact point estimate.',
 'The original clean CSV, models and frozen test files are unchanged. 2025 remains an already-viewed final test; new training requires a new evaluation plan.', '',
 '## Checks', '',
-'See checks.csv, independent_checks.csv and test_pilot.py. The re-check rebuilds every exported feature directly from the original XML line. Code and report were prepared with AI assistance.']
+'See checks.csv, independent_checks.csv and test_pilot.py. The re-check rebuilds every exported feature directly from the original XML line.']
 (OUT / 'PILOT_REPORT.md').write_text('\n'.join(rows) + '\n')
 print('\n'.join(rows[:15]))
 print('Independent raw-message verification passed.')

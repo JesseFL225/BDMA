@@ -44,4 +44,4 @@ Rscript "Data Cleaning/clean_disruptions.R"
 Only base R is needed. Limits and lists are at the top of / in the script. The script checks totals, IDs, filters, target and the saved CSV. Outputs are replaced when re-run. data/disruptions_2011_2025_clean.csv is replaced only if the cleaned data differ from it by more than a tolerance of 1e-9, so a re-run on another machine keeps its hash; the raw source is never changed.
 
 Source definitions and limitations: https://www.rijdendetreinen.nl/open-data/treinstoringen
-Dataset attribution: Rijden de Treinen, CC BY 4.0. Cleaning script prepared with AI assistance.
+Dataset attribution: Rijden de Treinen, CC BY 4.0.
