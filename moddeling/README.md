@@ -73,10 +73,9 @@ steps 02 and 07 for the full API.
 Rscript moddeling/run_all.R    # ~1 min: frozen-hash check, all checks, report inputs; no training
 ```
 
-**The whole analysis in one script:** `Rscript full_analysis.R` in the repository root
-reruns the analysis behind the report from the raw data, with every report table and figure
-(about 15 to 25 minutes). It writes only to `full_analysis_output/` and leaves the frozen
-files alone.
+**To reproduce the report**, follow the steps in the [root README](../README.md): they run
+`full_analysis.R`, the whole analysis in one script. This section is for rerunning the step
+folders one by one.
 
 The commands below retrain models. Retraining steps 05 and 13 overwrites model and
 prediction files that are frozen for the 2025 test, so only do that in a separate copy of the repository.
