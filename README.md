@@ -54,11 +54,11 @@ research, `koppelpilot` = linkage pilot. They were kept because scripts refer to
 
 1. **Get the code and the data.** Download this repository: on GitHub choose
    *Code > Download ZIP*, or run `git clone https://github.com/JesseFL225/BDMA.git`.
-   The dataset is in the folder [`data/`](https://github.com/JesseFL225/BDMA/tree/main/data):
-   `disruptions_2011_2025_raw.csv` (62,540 records: the yearly files of
-   [Rijden de Treinen](https://www.rijdendetreinen.nl/open-data/treinstoringen) for
-   2011–2025, CC BY 4.0, stacked into one table) and the cleaned
-   `disruptions_2011_2025_clean.csv` (44,248 disruptions).
+   The dataset is in the folder `data/` (https://github.com/JesseFL225/BDMA/tree/main/data):
+   `disruptions_2011_2025_raw.csv` (62,540 records: the yearly files for 2011–2025,
+   stacked into one table) and the cleaned `disruptions_2011_2025_clean.csv` (44,248
+   disruptions). Original source of the data: Rijden de Treinen,
+   https://www.rijdendetreinen.nl/open-data/treinstoringen (licence CC BY 4.0).
 2. **Install R and three packages.** R 4.3 or newer; then, once, in R:
    `install.packages(c("glmnet", "ranger", "xgboost"))` (Matrix comes with R).
 3. **Open the repository folder as the working directory**, for example by opening
