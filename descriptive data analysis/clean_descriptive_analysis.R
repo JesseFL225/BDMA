@@ -807,7 +807,7 @@ draw_entropy_chart(
   y_label = ""
 )
 mtext(
-  "narrow bars on the left: starts between 01:00 and 05:00",
+  "low bars on the left: starts between 01:00 and 05:59",
   side = 3, line = 0.1, adj = 0, cex = 0.7
 )
 
