@@ -10,8 +10,10 @@
 # bottom without manual steps.
 #
 # HOW TO RUN
-#   1. Open the repository folder (the folder that contains data/) as the
-#      working directory, for example by opening Train-disruptions.Rproj.
+#   1. Download the repository, which includes the data, from
+#      https://github.com/JesseFL225/BDMA (Code > Download ZIP), and open that
+#      folder (the one that contains data/) as the working directory, for
+#      example by opening Train-disruptions.Rproj.
 #   2. Install the packages once:
 #        install.packages(c("glmnet", "ranger", "xgboost", "Matrix"))
 #   3. Run:  Rscript full_analysis.R    (or "Source" in RStudio)

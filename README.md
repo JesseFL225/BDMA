@@ -12,6 +12,7 @@ presentation follows.
 
 | If you want to… | Read |
 |---|---|
+| Reproduce the report's tables, figures and numbers | [the steps below](#reproduce-the-report-step-by-step) |
 | Understand what we did, which decisions we took and why | [docs/PROCESS.md](docs/PROCESS.md) |
 | Get exact numbers, limitations and the frozen model settings | [docs/HANDOVER.md](docs/HANDOVER.md) |
 | See every report table and figure, and the one script that makes them | [full_analysis.R](full_analysis.R), `full_analysis_output/` (file names start with the report label) |
@@ -49,49 +50,48 @@ choice and test, `regressie_experiment` = regression experiment, `historische_ke
 = historical features, `modelstrategie` = model strategy, `bronnenonderzoek` = source
 research, `koppelpilot` = linkage pilot. They were kept because scripts refer to them.
 
-## Quick start
+## Reproduce the report, step by step
 
-You need R (4.3 or newer), the R packages glmnet, ranger and xgboost (Matrix comes
-with R), and Python 3 (standard library only). Install the packages once from R:
+1. **Get the code and the data.** Download this repository: on GitHub choose
+   *Code > Download ZIP*, or run `git clone https://github.com/JesseFL225/BDMA.git`.
+   The dataset is in the folder [`data/`](https://github.com/JesseFL225/BDMA/tree/main/data):
+   `disruptions_2011_2025_raw.csv` (62,540 records: the yearly files of
+   [Rijden de Treinen](https://www.rijdendetreinen.nl/open-data/treinstoringen) for
+   2011–2025, CC BY 4.0, stacked into one table) and the cleaned
+   `disruptions_2011_2025_clean.csv` (44,248 disruptions).
+2. **Install R and three packages.** R 4.3 or newer; then, once, in R:
+   `install.packages(c("glmnet", "ranger", "xgboost"))` (Matrix comes with R).
+3. **Open the repository folder as the working directory**, for example by opening
+   `Train-disruptions.Rproj` in RStudio.
+4. **Run the whole analysis:** `Rscript full_analysis.R` (or *Source* in RStudio). It takes
+   about 15 to 25 minutes, starts from the raw CSV and writes everything to
+   `full_analysis_output/`.
+5. **Compare with the report.** Every table and figure has a file named after its report
+   label in `full_analysis_output/`, for example `table_1_final_test_2025.csv` (Table 1),
+   `C1_validation_2024.csv` (Table C1) and `figure_E1_confusion_matrix_2025.png`
+   (Figure E1). Section 11 of the script prints the numbers that the report quotes in its
+   text and notes. Tables A1 and A2 (the data dictionary) are written by hand.
+6. **Optional check (about 1 minute):** `Rscript moddeling/run_all.R` verifies that the
+   code, data and saved predictions of the final test are unchanged and re-runs every
+   automated check. It needs Python 3 (standard library only) and trains no models.
 
-```r
-install.packages(c("glmnet", "ranger", "xgboost"))
-```
-
-Then, from this folder:
-
-```sh
-Rscript moddeling/run_all.R   # ~1 min: checks everything and rebuilds the Step 16 figures and tables
-```
-
-It verifies that the code, data and saved predictions used for the final test are
-unchanged (the two fitted model files are Git-ignored, so a fresh copy reports them as
-skipped),
-re-runs every automated check (including the review checks of the clean data),
-re-verifies the saved predictions and regenerates `moddeling/16_report_inputs/output/`
-and `descriptive data analysis/clean_analysis_output/`. It trains no models and needs
-only xgboost of the three packages.
-
-**The whole analysis in one script.** [full_analysis.R](full_analysis.R) contains the
-complete analysis behind the report, from the raw data to every report table and figure,
-including the numbers the report quotes in its text and notes (section 11). It
-takes about 15 to 25 minutes and writes only to `full_analysis_output/`, so it leaves the
-files that are frozen for the final test alone. It reproduces the final test with the model
-choice made on 2024 inside the script; nothing is chosen or tuned on 2025.
-
-The full order is also in [moddeling/README.md](moddeling/README.md).
-Do not re-run the final test (`final_test.R`): 2025 has been used once and stays that way.
-
-**Versions used.** Steps 02, 03, 04 and 07 ran on R 4.5.2 with glmnet 4.1-10 and
-Matrix 1.7-4; the other steps and the final test ran on R 4.4.2 with ranger 0.18.0 and
-xgboost 3.2.1.1. With other versions, baselines, logistic regression and the survival
-models reproduce to four decimals; the random forest and XGBoost can differ in the third
-decimal.
-
-**Data used.** The raw and clean data are in `data/`. The 12 small files of the linkage
-pilot (Step 15, about 172 KB) are not in the repository: `moddeling/15_koppelpilot/download.py`
-fetches them from the NDOV archive at trein.fwrite.org and records their SHA-256 hashes in
-`moddeling/15_koppelpilot/output/download_manifest.json`.
+Good to know:
+- **Small differences on another computer.** The random forest and XGBoost results can
+  differ in the third decimal with other package versions or another operating system;
+  the baselines, logistic regression and survival models reproduce to four decimals. The
+  step folders and the final test ran on R 4.4.2 with ranger 0.18.0 and xgboost 3.2.1.1
+  (steps 02, 03, 04 and 07: R 4.5.2 with glmnet 4.1-10 and Matrix 1.7-4). The values in
+  the report are the saved ones in `full_analysis_output/`.
+- **The pilot of first NS messages** (Step 15, cited in report Steps 2, 5 and 6): section 11
+  counts its numbers from the saved results in `moddeling/15_koppelpilot/output/`.
+  Rerunning the pilot itself needs internet: `download.py` fetches 12 small files (about
+  172 KB) from the NDOV archive at trein.fwrite.org and records their SHA-256 hashes in
+  `download_manifest.json`; then run `pilot.py` and `report.py`.
+- **Do not re-run the final test** (`moddeling/09_modelkeuze_en_test/final_test.R`): 2025
+  has been used once. `full_analysis.R` repeats the final test inside the script, with the
+  model choice made on 2024; nothing is chosen or tuned on 2025.
+- The step folders in `moddeling/` are the original step-by-step record of the analysis;
+  [moddeling/README.md](moddeling/README.md) explains how to run them one by one.
 
 ## Team and source
 
