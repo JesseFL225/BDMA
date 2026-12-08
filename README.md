@@ -52,13 +52,15 @@ research, `koppelpilot` = linkage pilot. They were kept because scripts refer to
 
 ## Reproduce the report, step by step
 
-1. **Get the code and the data.** Download this repository: on GitHub choose
-   *Code > Download ZIP*, or run `git clone https://github.com/JesseFL225/BDMA.git`.
-   The dataset is in the folder `data/` (https://github.com/JesseFL225/BDMA/tree/main/data):
-   `disruptions_2011_2025_raw.csv` (62,540 records: the yearly files for 2011–2025,
-   stacked into one table) and the cleaned `disruptions_2011_2025_clean.csv` (44,248
-   disruptions). Original source of the data: Rijden de Treinen,
-   https://www.rijdendetreinen.nl/open-data/treinstoringen (licence CC BY 4.0).
+1. **Get the code and the data.** Download this repository (on GitHub:
+   *Code > Download ZIP*); the data are in the folder `data/`. The data come from the open
+   data page of Rijden de Treinen, https://www.rijdendetreinen.nl/open-data/treinstoringen
+   (licence CC BY 4.0), which offers one CSV file per year: `disruptions-2011.csv` to
+   `disruptions-2025.csv`. We stacked these 15 files into one table and added the column
+   `source_year` (the year of the file): that is `data/disruptions_2011_2025_raw.csv`
+   (62,540 records), the input of the analysis. The site refreshes its files every year,
+   so use the copy in `data/` to get exactly our numbers. `data/disruptions_2011_2025_clean.csv`
+   holds the 44,248 cleaned disruptions.
 2. **Install R and three packages.** R 4.3 or newer; then, once, in R:
    `install.packages(c("glmnet", "ranger", "xgboost"))` (Matrix comes with R).
 3. **Open the repository folder as the working directory**, for example by opening

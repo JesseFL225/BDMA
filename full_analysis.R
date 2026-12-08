@@ -10,10 +10,8 @@
 # bottom without manual steps.
 #
 # HOW TO RUN
-#   1. Download the repository, which includes the data, from
-#      https://github.com/JesseFL225/BDMA (Code > Download ZIP), and open that
-#      folder (the one that contains data/) as the working directory, for
-#      example by opening Train-disruptions.Rproj.
+#   1. Open the repository folder (the folder that contains data/) as the
+#      working directory, for example by opening Train-disruptions.Rproj.
 #   2. Install the packages once:
 #        install.packages(c("glmnet", "ranger", "xgboost", "Matrix"))
 #   3. Run:  Rscript full_analysis.R    (or "Source" in RStudio)
@@ -27,7 +25,9 @@
 #
 # INPUT
 #   data/disruptions_2011_2025_raw.csv   (62,540 records, 15 columns)
-#   Source: https://www.rijdendetreinen.nl/open-data/treinstoringen, CC BY 4.0
+#   Source: the yearly files disruptions-2011.csv to disruptions-2025.csv of
+#   https://www.rijdendetreinen.nl/open-data/treinstoringen (CC BY 4.0), stacked
+#   into one table with the column source_year (the year of the file).
 #
 # OUTPUT  (all written to full_analysis_output/)
 #   clean data, cleaning audit, descriptive tables, validation and test
