@@ -1,0 +1,10 @@
+"group","cases","forest_log_loss","cause_baseline_log_loss","forest_exact_class"
+"accidents",421,3.556,3.536,0.05
+"engineering work",134,3.921,4.065,0.097
+"external",806,2.715,2.707,0.141
+"infrastructure",1478,3.767,3.772,0.057
+"logistical",64,3.646,3.693,0.062
+"rolling stock",2634,2.542,2.542,0.163
+"staff",70,2.401,2.635,0.686
+"unknown",302,3.112,3.143,0.003
+"weather",39,3.67,3.888,0.026

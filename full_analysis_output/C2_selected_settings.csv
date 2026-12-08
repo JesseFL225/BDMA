@@ -1,0 +1,9 @@
+"model","feature_set","candidate","mean_log_loss"
+"logistic_regression","archived_context","lambda_0.001",3.12217248791286
+"multiclass_xgboost","archived_context","depth3_round80",3.11400948279969
+"random_forest","archived_context","sqrt_leaf100",3.08123533360259
+"survival","archived_context","depth2_round250",3.07589128980096
+"logistic_regression","time_only","lambda_0.001",3.26570303372386
+"multiclass_xgboost","time_only","depth2_round80",3.26905980438477
+"random_forest","time_only","sqrt_leaf100",3.2529204467421
+"survival","time_only","depth2_round250",3.23085706234261
