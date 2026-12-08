@@ -21,6 +21,8 @@ check <- function(condition, description) {
   checks <<- c(checks, description)
 }
 
+##### 1. Checks on the real data #####
+
 prepared <- prepare_data()
 check(identical(as.integer(prepared$audit$split_counts), c(33004L, 5296L, 5948L, 0L, 0L)),
       "Expected real-data row counts; no exclusions")
@@ -52,6 +54,8 @@ for (feature_set in names(prepared$preprocessing)) {
 check(!any(grepl("cause", colnames(prepared$train$X$archived_context))), "Cause omitted unless explicitly requested")
 check(identical(prepared$audit$boundary_checks$class_id, c(0L, 1L, 1L, 2L, 100L, 101L, 101L)),
       "All seven requested target boundaries")
+
+##### 2. Checks on small hand-made data #####
 
 # The test outcomes are deliberately invalid text: reading them would fail.
 fixture <- data.frame(rdt_id = as.character(1:6),
@@ -106,6 +110,8 @@ summer_features <- engineer_features(summer_fixture)$time_only
 check(summer_features$hour == 8 && summer_features$weekday == 1 && summer_features$rush_hour == 1,
       "Europe/Amsterdam daylight-saving and rush-hour conversion")
 
+##### 3. The two forward folds #####
+
 validation_folds <- list(c(2021, 2022), c(2022, 2023))
 fold_counts <- lapply(validation_folds, function(fold_years) {
   fold_data <- prepare_data(train_years = 2011:fold_years[1], validation_years = fold_years[2])
@@ -119,6 +125,8 @@ fold_counts <- lapply(validation_folds, function(fold_years) {
     outside_requested_years = sum(fold_data$exclusions$reason == "outside_requested_years")
   ))
 })
+##### 4. Save the checks #####
+
 check(identical(hashes_before, tools::md5sum(protected_files)), "Clean dataset and all Step 01 files unchanged")
 
 write.csv(data.frame(check = checks, result = "PASS"), file.path(output_folder, "validation_checks.csv"), row.names = FALSE)

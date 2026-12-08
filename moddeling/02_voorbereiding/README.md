@@ -2,6 +2,8 @@
 
 Owner: Mart. Reviewer: Oliver.
 
+> **Status 13 November 2026:** completed. Where this README says 2025 is "locked", or that a review, the model choice or the final test is still pending, it describes the situation during this step. The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). The full story is in [docs/PROCESS.md](../../docs/PROCESS.md).
+
 ## Purpose and completed status
 
 Implemented and executed shared, deterministic preparation for the 102-class
@@ -85,7 +87,8 @@ Test rows are prepared as feature matrices, but their outcome columns are not
 imported by default. `y`, `class_id` and `duration_minutes` remain NA, with
 `outcome_available = FALSE`. `include_test_outcomes = TRUE` exists for the later,
 explicitly authorised final evaluation after model selection; it was NOT used
-in this implementation or validation run. Never pass 2025 as a development year.
+in this implementation or validation run (it was later used once, by `final_test.R`
+in Step 09). Never pass 2025 as a development year.
 
 ## Features and preprocessing
 
@@ -100,7 +103,7 @@ in this implementation or validation run. Never pass 2025 as a development year.
 Calendar levels are domain constants, not estimated from held-out observations.
 The hour conversion was tested with a summer daylight-saving example.
 
-### archived_context: 74 columns by default
+### archived_context: 74 columns by default, 86 with the cause
 
 Includes time-only features plus:
 

@@ -2,7 +2,7 @@
 
 Owner: Oliver; review: Mart. Status: all eight saved prediction sets compared.
 
-> **Status 13 November 2026:** completed. Where this README says 2025 is "locked" or that there is no test evaluation, it describes the situation during this step. The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). The full story is in [docs/PROCESS.md](../../docs/PROCESS.md).
+> **Status 13 November 2026:** completed. Where this README says 2025 is "locked" or that there is no test evaluation, it describes the situation during this step. The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). The time-only selection proposal below (random forest) was superseded by the survival model trained on 2017–2023 (step 13). The full story is in [docs/PROCESS.md](../../docs/PROCESS.md).
 
 ## Goal and actions
 

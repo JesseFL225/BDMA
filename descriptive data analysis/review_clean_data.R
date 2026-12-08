@@ -143,7 +143,7 @@ range(mismatch$source_year)
 # difference_minutes = reported duration minus (end time - start time).
 summary(mismatch$difference_minutes)
 
-# In almost every case the reported duration is the shorter one.
+# In every case the reported duration is the shorter one.
 reported_is_shorter <- sum(mismatch$difference_minutes < 0)
 reported_is_shorter
 round(reported_is_shorter / nrow(mismatch) * 100, digits = 1)
@@ -172,22 +172,22 @@ foreign_endpoints
 
 foreign$has_foreign_endpoint <- FALSE
 for (endpoint in foreign_endpoints) {
-  found <- grepl(endpoint, foreign$rdt_lines, fixed = TRUE)
-  foreign$has_foreign_endpoint[found] <- TRUE
+  contains_endpoint <- grepl(endpoint, foreign$rdt_lines, fixed = TRUE)
+  foreign$has_foreign_endpoint[contains_endpoint] <- TRUE
 }
 table(foreign$has_foreign_endpoint)
 
 # The other records were removed because a foreign name occurs in the text.
-text_only <- subset(foreign, has_foreign_endpoint == FALSE)
-nrow(text_only)
+foreign_name_only <- subset(foreign, has_foreign_endpoint == FALSE)
+nrow(foreign_name_only)
 
 # Most of these have a Dutch standardised route: the disruption is in the
 # Netherlands, but NS announced it for an international train service.
-dutch_route_foreign_text <- subset(text_only, !is.na(rdt_lines))
+dutch_route_foreign_text <- subset(foreign_name_only, !is.na(rdt_lines))
 nrow(dutch_route_foreign_text)
 head(sort(table(dutch_route_foreign_text$ns_lines), decreasing = TRUE), n = 5)
 
-## 4.4 Filter 8: duration of zero minutes
+## 4.4 Filter 8: duration of zero minutes or missing
 
 zero_duration <- subset(excluded, first_exclusion_reason == "invalid_duration")
 nrow(zero_duration)
@@ -293,7 +293,7 @@ review_checks <- data.frame(
     median(early_kept$duration_minutes),
     median(mismatch$duration_minutes),
     nrow(foreign),
-    nrow(text_only),
+    nrow(foreign_name_only),
     nrow(dutch_route_foreign_text),
     nrow(zero_duration),
     nrow(very_short),

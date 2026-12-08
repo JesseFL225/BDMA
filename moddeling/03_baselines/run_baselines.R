@@ -16,6 +16,8 @@ source("moddeling/03_baselines/baselines.R")
 source("moddeling/03_baselines/validate_baselines.R")
 set.seed(42) # Baselines are deterministic; recorded for the shared project contract.
 
+##### 1. Data #####
+
 # Files this step must not change: the clean data and Steps 01, 02 and 07.
 protected_files <- c("data/disruptions_2011_2025_clean.csv", unlist(lapply(
   c("moddeling/01_target", "moddeling/02_voorbereiding", "moddeling/07_evaluatie"),
@@ -24,6 +26,8 @@ hashes_before <- tools::md5sum(protected_files)
 
 # The cause groups are used explicitly (retrospective); they are not read or encoded here.
 prepared <- prepare_data(include_retrospective_cause = TRUE, include_test_outcomes = FALSE)
+
+##### 2. Fit the two baselines on 2011-2023 #####
 
 # Fixed in advance, not tuned on 2024 or 2025:
 #   smoothing_alpha:   pseudo-count added to every class (Laplace smoothing);
@@ -38,6 +42,8 @@ cause_fit <- fit_cause_baseline(
   smoothing_alpha,
   prior_mass_lambda
 )
+
+##### 3. Predict and score the validation year 2024 #####
 
 probabilities <- list(
   global = predict_global_baseline(global_fit, length(prepared$validation$ids)),
@@ -58,6 +64,8 @@ evaluations <- lapply(predictions, function(prediction_table) {
 checks <- validate_baselines(prepared, global_fit, cause_fit, predictions, evaluations)
 if (!identical(hashes_before, tools::md5sum(protected_files))) stop("Protected files changed.")
 checks <- rbind(checks, data.frame(check = "Clean data and all Steps 01, 02 and 07 files unchanged", result = "PASS"))
+
+##### 4. Save the results #####
 
 output_folder <- "moddeling/03_baselines/output"
 dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)

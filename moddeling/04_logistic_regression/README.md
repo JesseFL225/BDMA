@@ -2,6 +2,8 @@
 
 Owner: Mart. Reviewer: Oliver.
 
+> **Status 13 November 2026:** completed. Where this README says 2025 is "locked", or that a review, the model choice or the final test is still pending, it describes the situation during this step. The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). The full story is in [docs/PROCESS.md](../../docs/PROCESS.md).
+
 ## Objective and completed status
 
 Implemented and executed two 102-class ridge multinomial models with glmnet:
@@ -246,8 +248,7 @@ model loses. The shared contract and original baseline results remain unchanged.
 
 ## Report text
 
-The combined, final B5 text (including these results) is
-`moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md`.
+These results are in the submitted report, Appendix C (Table C1).
 
 ## Change log
 

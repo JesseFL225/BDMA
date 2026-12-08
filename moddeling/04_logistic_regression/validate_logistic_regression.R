@@ -61,6 +61,7 @@ validate_logistic_regression <- function(prepared, models, predictions, evaluati
   }
   check(all(baseline_checks), "Both saved baseline tables reproduce their saved scores on identical validation IDs")
 
+  # A small synthetic fit: 40 random disruptions with 3 features.
   set.seed(42)
   feature_matrix <- matrix(rnorm(120), 40, 3, dimnames = list(NULL, c("a", "b", "c")))
   class_labels <- class_levels[c(rep(1, 30), rep(2, 9), 3)] # one singleton and 99 absent classes

@@ -4,20 +4,18 @@ At the start of a train disruption we predict a probability distribution over 10
 ten-minute intervals (the last one: ≥ 1010 minutes). Data: Rijden de Treinen,
 2011–2025, 44,248 selected domestic disruptions.
 
-**Status (7 December 2026):** modelling completed and final test on 2025 done
-(13 November 2026). The code is complete; the report and the presentation are being
-finalised.
+**Status (8 December 2026):** modelling completed, final test on 2025 done
+(13 November 2026) and report submitted (8 December 2026). The code is complete; the
+presentation follows.
 
 ## Start here
 
 | If you want to… | Read |
 |---|---|
 | Understand what we did, which decisions we took and why | [docs/PROCESS.md](docs/PROCESS.md) |
-| Get exact numbers, limitations and how to finish the report/slides | [docs/HANDOVER.md](docs/HANDOVER.md) |
-| **Write the report or the deck** (what to say per section, with ready figures and tables) | [moddeling/16_report_inputs/REPORT_INPUTS.md](moddeling/16_report_inputs/REPORT_INPUTS.md) |
-| Write report steps B2–B5 from a checklist, and see the status per section | [report/B2-B5_writing_guide.md](report/B2-B5_writing_guide.md), [report/README.md](report/README.md) |
+| Get exact numbers, limitations and the frozen model settings | [docs/HANDOVER.md](docs/HANDOVER.md) |
+| See every report table and figure, and the one script that makes them | [full_analysis.R](full_analysis.R), `full_analysis_output/` (file names start with the report label) |
 | See the review of the data preparation and the descriptive analysis behind report steps 2–4 | [descriptive data analysis/REVIEW_data_preparation.md](descriptive%20data%20analysis/REVIEW_data_preparation.md), `descriptive data analysis/clean_descriptive_analysis.R` |
-| Read the draft B5 wording | [moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md](moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md) |
 | Reproduce a step or understand the code | [moddeling/README.md](moddeling/README.md) |
 | Work on this project with an AI assistant (ChatGPT, Claude, Copilot…) | [AGENTS.md](AGENTS.md): rules, pitfalls, a map of every file, and which files to upload |
 
@@ -36,12 +34,13 @@ the random forest, provided the cause is available at the first message.
 ## Folders
 
 ```
+full_analysis.R             the whole analysis in one script; writes full_analysis_output/
 data/                       raw and clean dataset (only Data Cleaning writes here)
 Data Cleaning/              raw → clean data, with a report per filter
 descriptive data analysis/  exploration of the raw data; review of the cleaning and descriptive
                             analysis of the clean data (report Figure 1 and Appendix F)
 moddeling/                  all modelling steps 01–16, each with README, code and output/
-report/                     writing guide for report steps B2–B5 and status per section
+                            (steps 12 and 14 are a README only)
 docs/                       process story and handover
 ```
 
@@ -50,8 +49,8 @@ analysis). They were kept because scripts refer to them; see the glossary in AGE
 
 ## Quick start
 
-You need R (4.3 or newer), the R packages glmnet, ranger and xgboost, and Python 3
-(standard library only). Install the packages once from R:
+You need R (4.3 or newer), the R packages glmnet, ranger and xgboost (Matrix comes
+with R), and Python 3 (standard library only). Install the packages once from R:
 
 ```r
 install.packages(c("glmnet", "ranger", "xgboost"))
@@ -60,10 +59,12 @@ install.packages(c("glmnet", "ranger", "xgboost"))
 Then, from this folder:
 
 ```sh
-Rscript moddeling/run_all.R   # ~1 min: checks everything and rebuilds all report figures/tables
+Rscript moddeling/run_all.R   # ~1 min: checks everything and rebuilds the Step 16 figures and tables
 ```
 
-It verifies that the code, data and models used for the final test are unchanged,
+It verifies that the code, data and saved predictions used for the final test are
+unchanged (the two fitted model files are Git-ignored, so a fresh copy reports them as
+skipped),
 re-runs every automated check (including the review checks of the clean data),
 re-verifies the saved predictions and regenerates `moddeling/16_report_inputs/output/`
 and `descriptive data analysis/clean_analysis_output/`. It trains no models and needs

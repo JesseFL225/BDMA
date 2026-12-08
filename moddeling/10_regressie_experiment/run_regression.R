@@ -237,7 +237,12 @@ markdown_table <- c(
 )
 writeLines(c("# Step 10 — Experiment 1: regression with existing features", "",
  paste0("Owner: Oliver. Status: executed on training/validation only. This development ",
-        "experiment runs BEFORE the locked Step 09 final test, despite its folder number."), "",
+        "experiment runs BEFORE the locked Step 09 final test, despite its folder number. ",
+        "Result not adopted (see docs/PROCESS.md, phase 5)."), "",
+ paste0("> **Status 13 November 2026:** completed. Where this README says 2025 is \"locked\" ",
+        "or that there is no test evaluation, it describes the situation during this step. ",
+        "The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). ",
+        "The full story is in [docs/PROCESS.md](../../docs/PROCESS.md)."), "",
  "## Question", "", "Does learning duration directly help, without adding data or changing cohort eligibility?", "",
  "## Method and input", "",
  paste0("The unchanged shared preparation provides 2011–2023 training, 2024 validation and ",

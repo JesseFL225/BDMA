@@ -217,10 +217,11 @@ round(nrow(night_disruptions) / number_of_disruptions * 100, digits = 1)
 round(share_over_60(night_disruptions$duration_minutes), digits = 1)
 round(share_over_60(day_disruptions$duration_minutes), digits = 1)
 
-# Which causes start at night? Mostly engineering work that runs over.
+# Which causes start at night? The most frequent single cause is engineering
+# work that runs over.
 head(sort(table(night_disruptions$cause_en), decreasing = TRUE), n = 5)
 
-# From 06:00 to 23:59 the share over 60 minutes stays in a narrow range.
+# From 06:00 to 23:59 the share over 60 minutes stays between about 37% and 53%.
 daytime_hours <- subset(duration_by_hour, start_hour >= 6)
 round(sum(daytime_hours$disruptions) / number_of_disruptions * 100, digits = 1)
 range(daytime_hours$share_over_60_min_pct)
@@ -284,7 +285,7 @@ variance_explained <- data.frame(
 )
 variance_explained
 
-## 5.2 Entropy and information gain (course book, chapter 3)
+## 5.2 Entropy and information gain
 
 # Entropy measures how mixed a group is. It is 0 bits when all disruptions fall
 # in one class and 1 bit when two classes each hold half of them:
@@ -602,7 +603,7 @@ dev.off()
 ## 8.1 Figure F1: share of disruptions still going after t minutes
 
 # A traveller asks: "is it still going after an hour?" A line plot answers this
-# for every minute at once (line plot as in the class script, section 9.6).
+# for every minute at once.
 time_points <- 0:300
 
 # share_longer_than() from section 2.2, repeated for every time point.
@@ -728,7 +729,7 @@ dev.off()
 
 ## 8.2 Figure F2: entropy chart for the cause group and the start hour
 
-# An entropy chart (course book, chapter 3) has one bar per value of a variable.
+# An entropy chart has one bar per value of a variable.
 # The width of a bar is the share of the disruptions with that value, its height
 # is the entropy of that group. The dashed line is the entropy of all disruptions
 # together; the white area between the line and the bars is the information gain.

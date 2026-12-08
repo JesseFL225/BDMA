@@ -232,9 +232,17 @@ readme_table <- data.frame(Features = results$feature_set, Variant = results$var
  Within_20_pct = round(results$within_20_pct, 2), Exact_class_pct = round(results$exact_class_pct, 2))
 markdown_table <- c(paste0("| ", paste(names(readme_table), collapse = " | "), " |"), "|---|---|---:|---:|---:|---:|",
  apply(readme_table, 1, function(table_row) paste0("| ", paste(table_row, collapse = " | "), " |")))
+# The context results quoted in the README text below.
+context_original <- results[results$feature_set == "archived_context" & results$variant == "original", ]
+context_history <- results[results$feature_set == "archived_context" & results$variant == "history", ]
+two_decimals <- function(value) format(round(value, 2), nsmall = 2)
 writeLines(c("# Step 11 — Experiment 2: historical features", "",
  paste0("Owner: Oliver. Status: implemented and evaluated on 2024. Development experiment ",
-        "before the locked Step 09 final test."), "",
+        "before the Step 09 final test. No gain; not adopted."), "",
+ paste0("> **Status 13 November 2026:** completed. Where this README says 2025 is \"locked\" ",
+        "or that there is no test evaluation, it describes the situation during this step. ",
+        "The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). ",
+        "The full story is in [docs/PROCESS.md](../../docs/PROCESS.md)."), "",
  "## Goal and method", "",
  paste0("Measure whether historical information improves Step 10 absolute-error regression. ",
         "Same clean dataset, feature preprocessing, cohorts and previously selected model ",
@@ -273,8 +281,10 @@ writeLines(c("# Step 11 — Experiment 2: historical features", "",
         "test: their settings were previously selected using those years."), "",
  "## Project impact", "",
  paste0("Observed result: history does not improve MAE in either feature set on 2024. ",
-        "Context MAE rises from 68.06 to 68.95 minutes, while within-20-minute coverage ",
-        "rises from 36.67% to 37.25%. Both descriptive bootstrap intervals for MAE ",
+        "Context MAE rises from ", two_decimals(context_original$mae_minutes), " to ",
+        two_decimals(context_history$mae_minutes), " minutes, while within-20-minute coverage ",
+        "rises from ", two_decimals(context_original$within_20_pct), "% to ",
+        two_decimals(context_history$within_20_pct), "%. Both descriptive bootstrap intervals for MAE ",
         "differences include zero. Retain Step 10 as the MAE reference; the small tolerance ",
         "gains do not establish an overall improvement."), "",
  paste0("This experiment isolates one feature block while keeping model settings fixed. ",

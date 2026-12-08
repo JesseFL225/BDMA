@@ -18,6 +18,7 @@ display_name <- function(key) {
   return(names_by_key[key])
 }
 
+# Validation log loss per model, one panel per feature set.
 png(file.path(output_folder, "validation_model_comparison.png"), 1500, 850, res = 140)
 par(mfrow = c(1, 2), mar = c(5, 10, 4, 1), family = "sans")
 for (feature_set in c("time_only", "archived_context")) {
@@ -33,6 +34,8 @@ for (feature_set in c("time_only", "archived_context")) {
 }
 dev.off()
 
+# Per model: share of 2024 disruptions with an underestimated, exact or
+# overestimated class.
 png(file.path(output_folder, "validation_error_direction.png"), 1600, 900, res = 140)
 par(mar = c(5, 15, 6, 2))
 ordered_rows <- saved_comparison[
@@ -49,6 +52,7 @@ legend("top", inset = c(0, -0.09), xpd = NA, horiz = TRUE, c("Underestimated", "
   fill = c("#CE8153", "#2A8B80", "#6E90B5"), bty = "n", cex = .8)
 dev.off()
 
+# Permutation importance of the feature groups, one panel per feature set.
 png(file.path(output_folder, "grouped_permutation_importance.png"), 1600, 850, res = 140)
 par(mfrow = c(1, 2), mar = c(5, 11, 4, 2))
 for (feature_set in c("time_only", "archived_context")) {
@@ -68,6 +72,7 @@ for (feature_set in c("time_only", "archived_context")) {
 }
 dev.off()
 
+# Confusion matrix of the chosen context model on the validation year.
 chosen_context <- saved_selection[saved_selection$feature_set == "archived_context", ]
 confusion_paths <- c(
   forest_context = "05_random_forest/output/archived_context_confusion_matrix.csv",

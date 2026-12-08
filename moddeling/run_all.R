@@ -10,12 +10,12 @@
 #      history features and survival model.
 #   4. Independently re-verifies the saved validation and final-test predictions.
 #   5. Re-runs the linkage-pilot unit tests.
-#   6. Rebuilds the per-year data profile and every table and figure of the
-#      step folders (moddeling/16_report_inputs/output/).
+#   6. Rebuilds the per-year data profile (Data Cleaning/output/yearly_profile.csv)
+#      and the Step 16 tables and figures (moddeling/16_report_inputs/output/).
 #
 # What it deliberately does not do:
-#   - Retrain models. Retraining Steps 05 and 13 would overwrite model files that
-#     are frozen for the 2025 test (moddeling/09_modelkeuze_en_test/output/frozen_manifest.csv)
+#   - Retrain models. Retraining Steps 05 and 13 would overwrite model and
+#     prediction files that are frozen for the 2025 test (moddeling/09_modelkeuze_en_test/output/frozen_manifest.csv)
 #     and break the test's provenance checks. full_analysis.R in the repository
 #     root reruns the whole analysis from the raw data instead; it writes only to
 #     full_analysis_output/ and leaves the frozen files alone.
@@ -35,7 +35,7 @@ check_steps <- list(
   c("python3", "moddeling/09_modelkeuze_en_test/verify_saved_test.py", "Re-verify saved final-test predictions (Step 09)"),
   c("python3", "moddeling/15_koppelpilot/test_pilot.py", "Linkage-pilot unit tests (Step 15)"),
   c("python3", "Data Cleaning/yearly_profile.py", "Per-year profile of the clean data"),
-  c("Rscript", "moddeling/16_report_inputs/make_report_inputs.R", "All report tables and figures (Step 16)"))
+  c("Rscript", "moddeling/16_report_inputs/make_report_inputs.R", "Report-input tables and figures (Step 16)"))
 
 # The Step 02 and 07 checks rewrite a verification report that records the R
 # version and machine of the original run. Keep that record: save the reports
@@ -89,7 +89,7 @@ cat("\nAll checks passed and all report inputs are rebuilt.\n",
     "\n(about 15 to 25 minutes; it writes only to full_analysis_output/), run:",
     "\n  Rscript full_analysis.R",
     "\nThe step folders can also be rerun one by one, in a separate copy of the repository",
-    "\n(Steps 05 and 13 overwrite frozen model files), in this order:",
+    "\n(Steps 05 and 13 overwrite frozen model and prediction files), in this order:",
     "\n  Rscript \"Data Cleaning/clean_disruptions.R\"        # keeps the committed clean file if the data are equal",
     "\n  Rscript moddeling/03_baselines/run_baselines.R",
     "\n  Rscript moddeling/04_logistic_regression/run_logistic_regression.R",

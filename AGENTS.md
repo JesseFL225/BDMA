@@ -13,16 +13,16 @@ must **not** do, which misunderstandings are common, and what every folder and f
 - Primary metric: multiclass **log loss** (lower is better).
 - Final result (test 2025): time-only survival 3.1620 (baseline 3.2065); context
   random forest 3.0189 (baseline 3.0273). Modest gain, no precise end time.
-- Status: modelling and final test **completed**. Remaining: report (max. 5 pages),
-  presentation (max. 10 slides) and code submission.
+- Status: modelling, final test (13 November 2026) and report (submitted 8 December
+  2026) **completed**. Remaining: presentation (max. 10 slides) and code submission.
 
 ## Read in this order
 
-1. `docs/PROCESS.md`: all steps and decision points, with their reasons.
-2. `docs/HANDOVER.md`: exact numbers, limitations, instructions for finishing.
-3. `moddeling/16_report_inputs/REPORT_INPUTS.md`: **for writing the report or deck**,
-   per assignment component what to write, which numbers, figures and tables.
-4. `moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md`: draft wording for section 5.
+1. `README.md`: what the project is, how to run it and where the results are.
+2. `docs/PROCESS.md`: all steps and decision points, with their reasons.
+3. `docs/HANDOVER.md`: exact numbers, limitations and the frozen settings.
+4. `full_analysis.R` and `full_analysis_output/`: the whole analysis in one script,
+   with every report table and figure.
 5. `moddeling/README.md`: step overview and reproduction commands.
 6. Only when needed: the README of a specific step (see the map below).
 
@@ -55,16 +55,16 @@ must **not** do, which misunderstandings are common, and what every folder and f
 |---|---|
 | Column `long_disruption` (duration > 60) in the data | A leftover of the original binary plan. Not the target and not a predictor. |
 | "61,602 disruptions" or "50.7% long" in old notes | Dataset version v1 (Jesse). The current one is v2: 44,248 rows. See PROCESS.md, "How the dataset changed". |
-| Data from 2011–2016 | Only 5–16% per year survived cleaning, mostly long infrastructure disruptions. A different population from 2017+ (`Data Cleaning/output/yearly_profile.csv`). |
-| Folder numbers 01–15 | Not the execution order. Actual: 01→02→07→03→04→05→06→08→10→11→12→13→09→14→15. |
+| Data from 2011–2016 | Only 5–16% per year survived cleaning; these disruptions last much longer and have no station information. A different population from 2017+ (`Data Cleaning/output/yearly_profile.csv`, report Table F3). |
+| Folder numbers 01–16 | Not the execution order. Actual: Data Cleaning→01→02→07→03→04→05→06→08→10→11→12→13→09→14→15→16. |
 | "2025 is locked" in a step README | The situation during that step. The final test was run afterwards in step 09. |
-| Two pipelines: `moddeling/` and `full_analysis.R` | The step folders are the frozen record of the 2025 test. `full_analysis.R` reruns the same analysis in one script for the report and the code submission; its Tables 1, C1 and D1 match the frozen results. |
+| Two pipelines: `moddeling/` and `full_analysis.R` | The step folders are the frozen record of the 2025 test. `full_analysis.R` reruns the same analysis in one script for the report and the code submission; its Tables 1, C1 and D1 match the frozen results (on the team's computer; elsewhere the random forest and XGBoost digits can differ, see README.md). |
 | Ordinal advice in `12_modelstrategie/` | Superseded by survival (step 13). Kept as a record of the discussion. |
 | 2024 results | Validation, used repeatedly. **Not** an independent test; only 2025 is. |
-| Two chosen models (survival and forest) | Two information scenarios (time-only and archived context). The **preferred model is the random forest** (lowest validation log loss of all 12 combinations), on condition that the cause is known at the first message. Survival is the time-only fallback: calibrated but weak at ranking (AUC 0.57). See REPORT_INPUTS.md. |
+| Two chosen models (survival and forest) | Two information scenarios (time-only and archived context). The **preferred model is the random forest** (lowest validation log loss of all 12 combinations), on condition that the cause is known at the first message. Survival is the time-only fallback: calibrated but weak at ranking (AUC 0.57). See docs/PROCESS.md, decision 12, and the report, Step 5. |
 | AUC values (0.57, 0.76, 0.78) | Added in Step 16 from the saved predictions of the frozen models: extra evaluation, not model selection. |
 | "Archived context" (cause, route) | The last stored values; they may have been changed after onset. Not proven usable live. |
-| Interval width 213.78 min and 222.88 min | Different model and year: context survival on 2024 versus context forest on 2025. |
+| Interval width 213.78 min and 222.88 min | Different model and year: context survival (trained 2017–2023) on 2024 versus context forest on 2025. |
 | "Within one class" | Not the same as "at most 10 minutes off"; the open final class has no midpoint. |
 | `start_time` | The moment of the first public NS message (step 15), not the physical start. |
 | Logistic regression has the highest accuracy | True (12.76% on validation), but the choice was fixed on log loss in advance. |
@@ -100,8 +100,8 @@ must **not** do, which misunderstandings are common, and what every folder and f
 | Cleaning filters and counts | `Data Cleaning/output/cleaning_report.md`, `filter_audit.csv` |
 | Differences between years | `Data Cleaning/output/yearly_profile.csv` |
 | Class definition | `moddeling/01_target/output/classes.csv` |
-| **Report-ready figures and tables** | `moddeling/16_report_inputs/output/` (fig1–fig6, table1–table5) |
-| Figure 1 and the Appendix F figures of the report | `descriptive data analysis/clean_analysis_output/` (`figure_descriptive_analysis.png`, `figure_still_going.png`, `figure_entropy_chart.png`) |
+| Step 16 figures and tables | `moddeling/16_report_inputs/output/` (fig1–fig6, table1–table5; three figures are in the report: fig5 = Figure 2, fig3 = Figure C1, fig4 = Figure D1) |
+| Figures 1, F1 and F2 of the report | `descriptive data analysis/clean_analysis_output/` (`figure_descriptive_analysis.png`, `figure_still_going.png`, `figure_entropy_chart.png`) |
 | Descriptive numbers quoted in report steps 2–4 | `descriptive data analysis/clean_analysis_output/report_numbers.csv` and the other CSVs in that folder |
 | Review of the data preparation | `descriptive data analysis/REVIEW_data_preparation.md`, `clean_analysis_output/review_checks.csv` |
 | Decision-level test results (Brier, AUC per threshold) | `moddeling/16_report_inputs/output/table5_test_decision_level.csv` |
@@ -130,15 +130,13 @@ what was checked and with which package versions.
 - `.gitattributes`: turns off line-ending conversion, so the frozen hashes also match on Windows.
 - `Train-disruptions.Rproj`: RStudio project. `.gitignore`: excludes model caches, local packages and downloads.
 
-**`report/`**: `B2-B5_writing_guide.md` (per step: must mention, if there is room, avoid,
-figures and sources), `README.md` (status per section and checklist for the editor).
-
 **`data/`**
 - `disruptions_2011_2025_raw.csv`: source data, never modified (62,540 records).
 - `disruptions_2011_2025_clean.csv`: cleaned data used by all models (44,248 rows).
 
 **`Data Cleaning/`** (phase 1)
-- `clean_disruptions.R`: raw → clean, 12 filters; writes the clean CSV and `output/`.
+- `clean_disruptions.R`: raw → clean, 12 filters; writes `output/` and replaces the clean CSV
+  only if the cleaned data differ.
 - `test_clean_disruptions.R`: checks of the cleaning. `yearly_profile.py`: per-year description.
 - `output/cleaning_report.md`: filters, counts, choices and limitations. `filter_audit.csv`:
   rows removed per filter. `excluded_disruptions.csv`: every excluded record with reasons.
@@ -156,7 +154,7 @@ figures and sources), `README.md` (status per section and checklist for the edit
   `figure_entropy_chart.png` (Appendix F), `report_numbers.csv` (the descriptive numbers
   quoted in the report), `review_checks.csv` and the tables behind the figures.
 
-**`docs/`**: `PROCESS.md` (story and decisions), `HANDOVER.md` (numbers and finishing).
+**`docs/`**: `PROCESS.md` (story and decisions), `HANDOVER.md` (numbers, limitations and frozen settings).
 
 **`moddeling/`** (all modelling steps; `README.md` = step table and run order)
 
@@ -174,12 +172,12 @@ figures and sources), `README.md` (status per section and checklist for the edit
 | `11_historische_kenmerken/` | `history_features.R` (point-in-time history features), regression with them; no gain |
 | `12_modelstrategie/` | README only: strategy review, ordinal proposal (superseded) |
 | `13_survival/` | `survival.R` (discrete-time hazard model), `run_survival.R`, `run_recent.R` (2017 variant), `evaluate_survival.R` (calibration, intervals), `verify_predictions.py`; `output/selection_and_uncertainty.md`, `all_model_comparison.csv`. **Chosen time-only model** |
-| `09_modelkeuze_en_test/` | `selection_plan.csv` (frozen choice), `TEST_PROTOCOL.md`, `final_test.R` (ran once), `test_diagnostics.R`, `verify_saved_test.py`; `output/` = test predictions, `test_*.csv` metrics, frozen manifest, `FINAL_TEST_REPORT.md`, `B5_FINAL_REPORT_TEXT.md` |
+| `09_modelkeuze_en_test/` | `selection_plan.csv` (frozen choice), `TEST_PROTOCOL.md`, `final_test.R` (ran once), `test_diagnostics.R`, `verify_saved_test.py`; `output/` = test predictions, `test_*.csv` metrics, frozen manifest, `FINAL_TEST_REPORT.md` |
 | `14_bronnenonderzoek/` | README only: public sources for extra predictors (NS/NDOV, KNMI, stations) |
 | `15_koppelpilot/` | `download.py`, `pilot.py`, `report.py`, `test_pilot.py`; links first NS messages to disruptions on 3 days; `output/PILOT_REPORT.md` |
-| `16_report_inputs/` | `REPORT_INPUTS.md` (what to write per report section), `make_report_inputs.R` (all report figures/tables from saved results, 18 checks), `README.md` (code guide for the frozen files); `output/` = fig1–fig6, table1–table5 |
+| `16_report_inputs/` | `make_report_inputs.R` (tables and figures from the saved step results, 18 checks; fig5, fig3 and fig4 are the report's Figures 2, C1 and D1), `README.md` (code guide for the frozen files); `output/` = fig1–fig6, table1–table5 |
 | `run_all.R` | **Safe single entry point:** frozen-hash check, review checks and descriptive analysis of the clean data, all automated checks, re-verification, report inputs. No training |
-| `run_tree_models.R` | Retrains steps 05, 06 and 08 (overwrites frozen models: only in a separate copy) |
+| `run_tree_models.R` | Retrains steps 05, 06 and 08 (overwrites frozen models and predictions: only in a separate copy) |
 
 Git-ignored and therefore not in the repository: `output/models/` (fitted models,
 rebuilt by the scripts), `.R-library/` (local packages), `data/external/` (pilot
@@ -188,7 +186,5 @@ downloads, re-downloaded by `15_koppelpilot/download.py`).
 ## Without access to the repository (chat LLM)
 
 Upload only these files; nothing more is needed to understand the project:
-`AGENTS.md`, `docs/PROCESS.md`, `docs/HANDOVER.md`,
-`moddeling/16_report_inputs/REPORT_INPUTS.md`,
-`moddeling/09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md`, and the figures in
-`moddeling/16_report_inputs/output/` that you want to place in the report or deck.
+`AGENTS.md`, `README.md`, `docs/PROCESS.md`, `docs/HANDOVER.md`, and the tables and
+figures in `full_analysis_output/` that you need (file names start with the report label).

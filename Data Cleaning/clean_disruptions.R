@@ -246,8 +246,7 @@ yearly_retention <- data.frame(year = 2011:2025, raw_rows = rows_per_year(rep(TR
                                clean_rows = rows_per_year(is_kept))
 yearly_retention$removed_rows <- yearly_retention$raw_rows - yearly_retention$clean_rows
 yearly_retention$retained_pct <- round(100 * yearly_retention$clean_rows / yearly_retention$raw_rows, 2)
-remaining_missingness <- data.frame(column = names(clean),
-                                    missing = vapply(clean, function(values) sum(is.na(values)), integer(1)))
+remaining_missingness <- data.frame(column = names(clean), missing = colSums(is.na(clean)))
 # How many records the duration rules would keep with other limits.
 non_duration_rules <- setdiff(names(exclusion_flags), c("duration_over_limit", "duration_mismatch"))
 otherwise_eligible <- rowSums(exclusion_flags[, non_duration_rules]) == 0
@@ -280,8 +279,8 @@ clean_data_unchanged <- file.exists(clean_data_path) &&
 if (!clean_data_unchanged) file.copy(temporary_clean_file, clean_data_path, overwrite = TRUE)
 unlink(temporary_clean_file)
 
-save_output <- function(table, file_name) {
-  write.csv(table, file.path(output_folder, file_name), row.names = FALSE, na = "NA", fileEncoding = "UTF-8")
+save_output <- function(output_table, file_name) {
+  write.csv(output_table, file.path(output_folder, file_name), row.names = FALSE, na = "NA", fileEncoding = "UTF-8")
   return(invisible(NULL))
 }
 save_output(excluded, "excluded_disruptions.csv")
@@ -309,7 +308,7 @@ report_lines <- c("# Cleaning of Dutch train disruptions", "",
         "first reason, all reasons and any foreign names found."), "",
  "## Choices and limitations", "",
  paste0("- This is a strict, reproducible analysis selection, not proof that every excluded ",
-        "record is wrong. The raw data are preserved; the clean CSV in data/ is rebuilt."),
+        "record is wrong. The raw data are preserved; the clean data are rebuilt from them on every run."),
  sprintf(paste0("- Maximum duration: %s minutes. Both the reported and the calculated duration must ",
                 "be within the limit. Long bridge damage, strikes and weather problems can be ",
                 "genuine incidents. This selection only predicts within the selected duration ",

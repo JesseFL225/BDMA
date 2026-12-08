@@ -1,8 +1,10 @@
 ##### Step 13: survival model trained on 2017-2023 only #####
-# Sensitivity check for the structural change in the registration around 2017:
-# the survival model is refitted with the settings already chosen on all
-# years (no new tuning on 2024) and trained on 2017-2023 only.
-# Sourced by run_survival.R; can also be run on its own from the repository root.
+# Check of the structural change in the registration around 2017: the
+# survival model is trained on 2017-2023 only, with the settings already
+# chosen on the forward folds 2022 and 2023 (no new tuning). Its time-only
+# version is the chosen time-only model of the final test (Step 09).
+# Sourced by run_survival.R. It overwrites two files that are frozen for the
+# 2025 test (Step 09, frozen_manifest.csv): run it only in a separate copy.
 
 source("moddeling/13_survival/survival.R")
 output_folder <- "moddeling/13_survival/output"

@@ -1,8 +1,8 @@
 # Process — from raw data to final test
 
-Last update: 13 November 2026. For: anyone taking over the project (report,
-presentation, code submission). Read this document first, then
-[HANDOVER.md](HANDOVER.md) for exact numbers, limitations and what still needs doing.
+Last update: 8 December 2026 (report submitted). For: anyone working with the project
+(presentation, code submission). Read this document first, then
+[HANDOVER.md](HANDOVER.md) for exact numbers, limitations and the frozen settings.
 
 This document tells **the story**: which steps we took, where we took a
 **decision point** (dropped an earlier plan or chose between alternatives),
@@ -76,9 +76,10 @@ For each phase: **what** we did, the **decision point** (if any), **why**, and t
 
 - **What:** Jesse supplied the raw data and a first cleaned version; Mart made a
   descriptive analysis of the raw data (`descriptive data analysis/`).
-- **Key finding:** all 12,150 records with more than one minute difference between
-  reported and calculated duration are before 2017. The source documents a
-  registration change in 2017.
+- **Key finding:** 12,150 records have more than one minute difference between
+  reported and calculated duration; all but one (2024, a daylight-saving night) are
+  from 2011–2016, and the duration check removes 11,031 of them. The source documents
+  a registration change in 2017.
 - **Consequence:** this quality break around 2017 returns as a training-period
   sensitivity (decision 5, phase 7).
 
@@ -144,11 +145,11 @@ disruptions, PR-AUC/AP as the metric, and training from 2017.
   - *Alternative:* binary > 60 min (in the supplied project text).
   - *Chosen:* ten-minute classes, first with a final class ≥ 120 min.
   - *Why:* an explicit project choice by Oliver to predict an interval instead of
-    just long/short. The original assignment (`Project.pdf`, Part B) does not require
+    just long/short. The course assignment (Part B) does not require
     a binary target; that was only in our own earlier text.
   - *Consequence:* a much harder problem. Low exact accuracy (~12%) is expected here
-    and is not comparable to binary accuracy. Report sections B1/B3 must be
-    consistent with this.
+    and is not comparable to binary accuracy. The report (Steps 1 and 3) uses the
+    102 classes throughout.
 
 - **Decision 3 — final class from ≥ 120 to ≥ 1010 minutes** (`01_target/`).
   - *Alternative:* ≥ 120 min, but that class held 28.1% of training.
@@ -222,7 +223,7 @@ disruptions, PR-AUC/AP as the metric, and training from 2017.
   is unused, we can still check whether another formulation (minutes) or extra
   information (history) helps.
 - *Price:* 2024 was used repeatedly and is therefore **not an independent test**
-  anymore. The report must say so.
+  anymore. The report says so (Step 6, Limitations).
 
 **Experiment 1 — regression in minutes (`10_regressie_experiment/`).**
 Direct duration prediction with XGBoost (absolute error). Context MAE 68.06 min
@@ -268,7 +269,8 @@ Survival was trained on 2011–2023 and, as a sensitivity check (decision 5), fr
   difference with forest: −0.0332 to −0.0141).
 - **Context:** forest stays just ahead; the difference is small and uncertain
   (interval includes 0).
-- **Uncertainty:** 80% intervals cover ~90% of outcomes, but are ~214 minutes wide on average.
+- **Uncertainty:** 80% intervals of the context survival model (trained 2017–2023) cover
+  ~90% of the 2024 outcomes, but are ~214 minutes wide on average.
 
 ### Phase 8 — Decisions 9 and 10: freeze the model choice and test once (`09_modelkeuze_en_test/`)
 
@@ -284,7 +286,7 @@ Survival was trained on 2011–2023 and, as a sensitivity check (decision 5), fr
   were read; then scored once. The file `TEST_OUTCOMES_OPENED.txt` blocks a second
   run. Do not delete it.
 - **Outcome:** see the table in §1. Both models beat their baseline; the forest gain
-  is small (bootstrap −0.0151 to −0.0012). For "resolved within 60 or 120 minutes"
+  is small (0.0083, bootstrap interval 0.0012 to 0.0151). For "resolved within 60 or 120 minutes"
   forest is even slightly worse than the cause baseline (Brier). The test outcome
   determines how strong the conclusion is, not which model wins.
 
@@ -327,8 +329,8 @@ Survival was trained on 2011–2023 and, as a sensitivity check (decision 5), fr
     substantively the same as the final cause in 37/40). The survival model's practical
     value is low despite its significant gain.
   - *Consequence:* the report's headline is "information beats algorithm"; survival is the
-    fallback when no cause is known. This is a presentation decision for the team to
-    confirm; it does not change any frozen model.
+    fallback when no cause is known. The report adopts it (Step 5, "Preferred model");
+    it does not change any frozen model.
 - **Code:** `moddeling/run_all.R` is the safe single entry point (frozen-hash check, all
   automated checks, report inputs; no training).
 
@@ -353,7 +355,7 @@ Survival was trained on 2011–2023 and, as a sensitivity check (decision 5), fr
 
 ---
 
-## 5. What was cleaned up (13 November) and where it is now
+## 5. What was cleaned up (13 November and 8 December) and where it is now
 
 Superfluous and outdated files were removed for the handover. Nothing of substance
 was lost: agreements and decisions are in this document, numbers in the output
@@ -365,11 +367,12 @@ folders, old versions in the git history.
 | `docs/B5_meeting_preparation.md` | Binary proposal, superseded (decision 2) | Phase 2 above |
 | `moddeling/00_afspraken/` | Empty template README, never filled in | Phase 2 above |
 | `moddeling/publication_verification.md` | Stand-alone verification note | Phase 3 above (156 checks); commit `2979790` |
-| `report_section_5.md` (steps 04, 05, 06, 08), `report_section_B5.md` (13), `presentation_outline.md` (08) | Interim draft texts, each with an outdated status | One current text: `09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md` |
-| `04_logistic_regression/write_report.R`, `08_foutanalyse/write_reports.R` | Generated those drafts; `write_reports.R` also **overwrote** the READMEs of steps 05, 06 and 08 on every rerun | READMEs are now maintained by hand |
+| `report_section_5.md` (steps 04, 05, 06, 08), `report_section_B5.md` (13), `presentation_outline.md` (08) | Interim draft texts, each with an outdated status | The submitted report (8 December 2026) |
+| `04_logistic_regression/write_report.R`, `08_foutanalyse/write_reports.R` | Generated those drafts; `write_reports.R` also **overwrote** the READMEs of steps 05, 06 and 08 on every rerun | The READMEs of steps 05, 06 and 08 are now maintained by hand (those of steps 10 and 11 are still written by their run scripts) |
 | `disruptions_cause_different_or_na.csv` (root) | Stray ad-hoc export, used by nothing | Can be rebuilt from the clean data |
 | `15_koppelpilot/output/sample_manifest.json` and the `--sample-only` option | One-off test download before the pilot | `download_manifest.json` |
 | `__pycache__/` | Python cache | Created automatically; in `.gitignore` |
+| `09_modelkeuze_en_test/output/B5_FINAL_REPORT_TEXT.md`, `16_report_inputs/REPORT_INPUTS.md`, `report/B2-B5_writing_guide.md`, `report/README.md` (8 December) | Draft text and writing guides for the report, done once it was submitted | The submitted report; old versions in the git history |
 
 Also on 13 November: all documentation was translated to English. The Dutch files
 `docs/PROCESVERLOOP.md` and `docs/OVERDRACHT_MODELLERING.md` were renamed to
@@ -381,16 +384,12 @@ read by the final test or the independent checks.
 
 ---
 
-## 6. What still needs to happen
+## 6. Status
 
-1. **Report** (max. 5 pages excl. appendix): follow
-   `moddeling/16_report_inputs/REPORT_INPUTS.md`; all figures and tables are ready.
-   Include at least three model families from validation (phase 4), not only the two
-   tested ones. Describe the prediction moment as "at the first public message" (phase 9).
-2. **Presentation** (max. 10 slides): slide-by-slide outline in REPORT_INPUTS.md.
+1. **Report:** submitted on 8 December 2026.
+2. **Presentation** (max. 10 slides): slide-by-slide outline in HANDOVER.md.
 3. **Code submission:** the repository as it is, with the root README as entry point.
    Do not reopen 2025 for model selection.
-4. **Pull request** from branch `Oliver` to `main`, reviewed by Mart.
 
 AI assistance was used for code, analysis and documentation. The group must be able
 to explain the choices and results themselves.

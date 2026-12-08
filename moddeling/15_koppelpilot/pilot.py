@@ -7,12 +7,11 @@ use only time and stations, never the cause, the end time or the duration.
 Run from the repository root, after download.py:
     python3 moddeling/15_koppelpilot/pilot.py
 """
-from pathlib import Path
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from collections import defaultdict, Counter
 import csv, lzma, xml.etree.ElementTree as ET, hashlib, json, re
-from download import ROOT, CACHE, OUT, DATES
+from download import ROOT, OUT, DATES
 # Some planned-work XML payloads exceed Python's small default CSV field limit.
 csv.field_size_limit(5_000_000)
 UTC = timezone.utc
@@ -80,7 +79,6 @@ def parse_message(row, path, line):
     published = stamp(element_text(root, './/ReisInformatieTijdstip'))
     released = stamp(element_text(record, 'VrijgaveTijd'))
     available = max(moment for moment in (received, published, released) if moment is not None)
-    situation = record.find('Situatie')
     stations = element_values(record, './/BaanvakBeperking//StationCode')
     # Only affected-route sections, never detour/advisory station lists.
     endpoints = element_values(record, './/BaanvakBeperking/StationVan/StationCode') + \
@@ -109,15 +107,16 @@ def parse_message(row, path, line):
 
 ##### 3. The linkage rule #####
 
-def candidates_for(row, messages, tolerance=120):
+def candidates_for(disruption, messages, tolerance=120):
     """Return every first NS message within 10 minutes of an RDT disruption, with an
     `eligible` flag for the pre-registered linkage rules (time window, station overlap)."""
-    rdt_start = stamp(row['start_time'])
-    rdt_stations = {station.strip().upper() for station in row['rdt_station_codes'].split(',')
+    rdt_start = stamp(disruption['start_time'])
+    rdt_stations = {station.strip().upper() for station in disruption['rdt_station_codes'].split(',')
                     if station.strip() not in ('', 'NA')}
     candidates = []
     for message in messages:
-        # Publication time is the linkage clock; receive time is the strict feature-availability clock.
+        # Publication time is the linkage clock; the availability time (the latest of
+        # receipt, publication and release, see parse_message()) is the strict feature clock.
         message_time = stamp(message['published']) or stamp(message['received'])
         delta_seconds = (message_time - rdt_start).total_seconds()
         message_stations = set(filter(None, message['station_codes'].split('|')))
@@ -130,7 +129,7 @@ def candidates_for(row, messages, tolerance=120):
         eligible = bool(abs(delta_seconds) <= tolerance and common_stations and
                         len(common_stations) >= required_common and overlap >= .5)
         if abs(delta_seconds) <= 600:
-            candidates.append(dict(rdt_id=row['rdt_id'], dossier=message['dossier'],
+            candidates.append(dict(rdt_id=disruption['rdt_id'], dossier=message['dossier'],
               publication_delta_seconds=round(delta_seconds, 3),
               available_delta_seconds=round((stamp(message['available']) - rdt_start).total_seconds(), 3),
               matched_station_codes='|'.join(sorted(common_stations)), rdt_station_codes='|'.join(sorted(rdt_stations)),
@@ -203,7 +202,7 @@ def main():
         if message['dossier'] and message['kind'] == 'EV':
             messages_per_dossier[message['dossier']].append(message)
     first_messages = []
-    for dossier, dossier_messages in messages_per_dossier.items():
+    for dossier_messages in messages_per_dossier.values():
         first_message = min(dossier_messages, key=lambda candidate_message: (
             stamp(candidate_message['available']), candidate_message['payload_sha256'])).copy()
         first_message['observed_messages'] = len(dossier_messages)

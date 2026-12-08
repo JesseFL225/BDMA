@@ -7,27 +7,26 @@ and writes PILOT_REPORT.md. Run from the repository root, after pilot.py:
 """
 import csv, json, lzma, statistics
 from collections import Counter
-from pathlib import Path
 from pilot import ROOT, OUT, stamp, parse_message
 
 
-def read(name):
+def read_output_csv(name):
     """A CSV file of the pilot output folder as a list of dicts."""
     with (OUT / name).open() as csv_file:
         return list(csv.DictReader(csv_file))
 
 
-def yes(text):
+def is_true_text(text):
     """The text 'True' (as written by Python's csv module) as a boolean."""
     return text == 'True'
 
 
 manifest = json.loads((OUT / 'download_manifest.json').read_text())
 assert len(manifest) == 12
-coverage = read('coverage_summary.csv')
-links = read('linkage_results.csv')
-features = read('first_message_features_REVIEW_ONLY.csv')
-first_message_of_dossier = {first_message['dossier']: first_message for first_message in read('first_observed_dossiers.csv')}
+coverage = read_output_csv('coverage_summary.csv')
+links = read_output_csv('linkage_results.csv')
+features = read_output_csv('first_message_features_REVIEW_ONLY.csv')
+first_message_of_dossier = {first_message['dossier']: first_message for first_message in read_output_csv('first_observed_dossiers.csv')}
 assert len({link['rdt_id'] for link in links}) == len(links)
 assert len(features) == sum(link['status'] == 'unique_provisional' for link in links)
 assert len({feature['dossier'] for feature in features}) == len(features)
@@ -48,8 +47,8 @@ for feature in features:
         assert feature[target] == message[source], (feature['rdt_id'], target)
     assert first_message_of_dossier[feature['dossier']]['payload_sha256'] == message['payload_sha256']
     assert stamp(feature['prediction_time_first_received']) >= stamp(feature['feature_available'])
-    assert yes(feature['available_at_exact_rdt_start']) == (stamp(feature['feature_available']) <= stamp(feature['rdt_start']))
-    assert yes(feature['initial_evidence']) == yes(first_message_of_dossier[feature['dossier']]['is_initial_evidence'])
+    assert is_true_text(feature['available_at_exact_rdt_start']) == (stamp(feature['feature_available']) <= stamp(feature['rdt_start']))
+    assert is_true_text(feature['initial_evidence']) == is_true_text(first_message_of_dossier[feature['dossier']]['is_initial_evidence'])
 with (OUT / 'independent_checks.csv').open('w', newline='') as handle:
     writer = csv.writer(handle)
     writer.writerow(['check', 'passed'])
@@ -60,10 +59,10 @@ with (OUT / 'independent_checks.csv').open('w', newline='') as handle:
 
 total = len(links)
 matched = len(features)
-initial = sum(yes(feature['initial_evidence']) for feature in features)
+initial = sum(is_true_text(feature['initial_evidence']) for feature in features)
 forecast = sum(bool(feature['forecast_from']) for feature in features)
 delays = [float(feature['available_delta_seconds']) for feature in features]
-changed = sum(yes(feature['cause_changed']) for feature in features)
+changed = sum(is_true_text(feature['cause_changed']) for feature in features)
 rows = ['# Pilot results — first NS/NDOV messages', '',
 'Run on 13 November 2026. Feasibility study, not a model result.', '',
 '| Pilot day | Clean disruptions | Uniquely linked (provisional) | Ambiguous | No candidate | Initial-message evidence | Forecast time present |',
@@ -77,7 +76,7 @@ f'{initial}/{matched} linked messages have sequence number 1 and an initial phas
 f'In {changed}/{matched} the first cause differs from the final cause in the existing CSV. Compared after normalising case, whitespace and a leading ‘door’/‘een’; other synonyms are not merged. The cause was not used to choose the link.', '',
 '## Time and availability', '',
 f'Median difference between safe message availability and the RDT start: {statistics.median(delays):.3f} seconds; minimum {min(delays):.3f}, maximum {max(delays):.3f}.',
-f'{sum(yes(feature["available_at_exact_rdt_start"]) for feature in features)}/{matched} first messages were available at or before the exact RDT start on this strict clock.',
+f'{sum(is_true_text(feature["available_at_exact_rdt_start"]) for feature in features)}/{matched} first messages were available at or before the exact RDT start on this strict clock.',
 'A positive delay is not hidden. For follow-up work, predicting at receipt of the first message fits better than claims about the exact physical incident start. This changes the operational prediction moment and must be recorded explicitly.', '',
 '## Source quality and interpretation', '',
 f'{sum(item["status"]=="ok" for item in manifest)}/12 downloads succeeded. Total {sum(item.get("bytes",0) for item in manifest):,} compressed bytes. Files are stored locally and verified with SHA-256.',

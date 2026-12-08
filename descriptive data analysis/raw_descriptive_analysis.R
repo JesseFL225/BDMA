@@ -49,9 +49,9 @@ variable_dictionary <- data.frame(
   variable = names(raw_data),
   imported_type = vapply(raw_data, function(column) paste(class(column), collapse = "/"), character(1)),
   meaning = unname(variable_descriptions[names(raw_data)]),
-  nonmissing = vapply(raw_data, function(column) sum(!is.na(column)), integer(1)),
-  missing = vapply(raw_data, function(column) sum(is.na(column)), integer(1)),
-  missing_pct = vapply(raw_data, function(column) round(mean(is.na(column)) * 100, 2), numeric(1)),
+  nonmissing = colSums(!is.na(raw_data)),
+  missing = colSums(is.na(raw_data)),
+  missing_pct = round(colMeans(is.na(raw_data)) * 100, 2),
   distinct_nonmissing = vapply(raw_data, function(column) length(unique(column[!is.na(column)])), integer(1)),
   row.names = NULL
 )
@@ -176,17 +176,17 @@ for (table_name in names(output_tables)) {
 ##### 7. Markdown report with readable tables and interpretation notes #####
 
 # A data frame as the lines of a Markdown table.
-markdown_table <- function(table) {
+markdown_table <- function(output_table) {
   clean_cell_text <- function(values) {
     values <- as.character(values)
     values[is.na(values)] <- "—"
     values <- gsub("|", "/", values, fixed = TRUE)
     return(gsub("[\r\n]", " ", values))
   }
-  table[] <- lapply(table, clean_cell_text)
-  return(c(paste0("| ", paste(names(table), collapse = " | "), " |"),
-           paste0("| ", paste(rep("---", ncol(table)), collapse = " | "), " |"),
-           apply(table, 1, function(row) paste0("| ", paste(row, collapse = " | "), " |"))))
+  output_table[] <- lapply(output_table, clean_cell_text)
+  return(c(paste0("| ", paste(names(output_table), collapse = " | "), " |"),
+           paste0("| ", paste(rep("---", ncol(output_table)), collapse = " | "), " |"),
+           apply(output_table, 1, function(row) paste0("| ", paste(row, collapse = " | "), " |"))))
 }
 report_lines <- c(
   "# Raw train disruption data: descriptive analysis", "",

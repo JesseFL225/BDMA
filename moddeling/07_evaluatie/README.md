@@ -2,6 +2,8 @@
 
 Owner: Mart. Reviewer: Oliver.
 
+> **Status 13 November 2026:** completed. Where this README says 2025 is "locked", or that a review, the model choice or the final test is still pending, it describes the situation during this step. The final test was run afterwards in [step 09](../09_modelkeuze_en_test/README.md). The full story is in [docs/PROCESS.md](../../docs/PROCESS.md).
+
 ## Purpose and status
 
 Completed: algorithm-independent `evaluate_predictions()` and 56 executed

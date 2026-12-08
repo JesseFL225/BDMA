@@ -6,6 +6,8 @@
 # Run from the repository root:
 #   Rscript moddeling/13_survival/run_survival.R
 # Writes predictions, metrics and diagnostics to moddeling/13_survival/output/.
+# Two of these files are frozen for the 2025 test (Step 09, frozen_manifest.csv):
+# run this script only in a separate copy of the repository.
 
 # validate_survival.R loads survival.R (and through it the shared tree
 # workflow) and first runs synthetic checks of the survival functions.

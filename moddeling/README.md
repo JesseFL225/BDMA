@@ -3,10 +3,11 @@
 (The folder name `moddeling` is historical and deliberately not renamed; many scripts refer to it.)
 
 The story behind these steps, with every decision point and its reason, is in
-[docs/PROCESS.md](../docs/PROCESS.md). Numbers and finishing instructions are in
+[docs/PROCESS.md](../docs/PROCESS.md). Exact numbers, limitations and frozen settings are in
 [docs/HANDOVER.md](../docs/HANDOVER.md). A file-by-file map is in [AGENTS.md](../AGENTS.md).
 
-Status 7 December 2026: **all steps completed, final test on 2025 done (13 November).**
+Status 8 December 2026: **all steps completed, final test on 2025 done (13 November),
+report submitted (8 December).**
 Where a step README still says 2025 is "locked", it describes the situation during that step.
 
 ## Steps in execution order
@@ -31,10 +32,11 @@ before the final test (09).
 | 13 | [09_modelkeuze_en_test](09_modelkeuze_en_test/README.md) (model choice and test) | Freeze choice, test 2025 once | Oliver and Mart | **Final result** |
 | 14 | [14_bronnenonderzoek](14_bronnenonderzoek/README.md) (source research) | Public sources for extra features | Oliver | Research only |
 | 15 | [15_koppelpilot](15_koppelpilot/README.md) (linkage pilot) | Link first NS messages (3 days) | Oliver | 40/42 linked; no model |
-| 16 | [16_report_inputs](16_report_inputs/README.md) | All report figures/tables, writer's brief, code guide | Oliver | **Start here for the report** |
+| 16 | [16_report_inputs](16_report_inputs/README.md) | Tables and figures from the saved step results (report Figures 2, C1 and D1), code guide | Oliver | Report inputs |
 
 Before these: `../Data Cleaning/` (raw to clean data) and `../descriptive data analysis/`
-(exploration of the raw data).
+(exploration of the raw data, review of the cleaning and descriptive analysis of the
+clean data).
 
 ## Rules for all steps
 
@@ -76,8 +78,8 @@ reruns the analysis behind the report from the raw data, with every report table
 (about 15 to 25 minutes). It writes only to `full_analysis_output/` and leaves the frozen
 files alone.
 
-The commands below retrain models. Retraining steps 05 and 13 overwrites model files
-that are frozen for the 2025 test, so only do that in a separate copy of the repository.
+The commands below retrain models. Retraining steps 05 and 13 overwrites model and
+prediction files that are frozen for the 2025 test, so only do that in a separate copy of the repository.
 
 R 4.3 or newer (the results were made with R 4.4.2 and 4.5.2). Base R is enough for steps 01, 02, 03 and 07. Also needed: `glmnet`
 (step 04, verified 4.1-10), `ranger` and `xgboost` (steps 05, 06, 08, 10, 11, 13).
@@ -92,6 +94,7 @@ Rscript moddeling/05_random_forest/install_dependencies.R
 Rscript "Data Cleaning/clean_disruptions.R"
 Rscript "Data Cleaning/test_clean_disruptions.R"
 python3 "Data Cleaning/yearly_profile.py"
+Rscript "descriptive data analysis/raw_descriptive_analysis.R"
 
 # 2. Shared basis, baselines and logistic regression (Mart)
 Rscript moddeling/02_voorbereiding/validate_preparation.R
@@ -102,7 +105,7 @@ Rscript moddeling/04_logistic_regression/run_logistic_regression.R
 # 3. Tree models and error analysis (Oliver); uses the outputs of steps 03/04
 Rscript moddeling/run_tree_models.R   # = steps 05, 06 and 08 in sequence
 
-# 4. Development experiments
+# 4. Development experiments (steps 10 and 11 also rewrite their README.md)
 Rscript moddeling/10_regressie_experiment/run_regression.R
 Rscript moddeling/11_historische_kenmerken/run_history_regression.R
 Rscript moddeling/13_survival/run_survival.R

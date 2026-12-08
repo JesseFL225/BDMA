@@ -1,7 +1,8 @@
 ##### Step 03: checks of the frequency baselines #####
 # Called by run_baselines.R. Uses hand-calculated examples and the real
-# training data; there is no separate evaluator and no access to the test
-# outcomes. Every check either passes or stops the run with its description.
+# training data. The scores come from the shared evaluator of Step 07 (no
+# independent second evaluator), and the test outcomes are never read.
+# Every check either passes or stops the run with its description.
 
 validate_baselines <- function(prepared, global_fit, cause_fit, predictions, evaluations) {
   checks <- character()
@@ -14,6 +15,7 @@ validate_baselines <- function(prepared, global_fit, cause_fit, predictions, eva
   }
   class_levels <- prepared$class_levels
 
+  # Tiny hand-counted training sample; 100 classes are deliberately absent.
   class_labels <- class_levels[c(1, 1, 2)]
   hand_global <- fit_global_baseline(class_labels, class_levels, alpha = 1)
   check(near(hand_global$probabilities[c(1, 2, 3)], c(3, 2, 1) / 105),
@@ -34,6 +36,7 @@ validate_baselines <- function(prepared, global_fit, cause_fit, predictions, eva
   check(near(predict_cause_baseline(no_missing_fit, "__MISSING__"), predict_global_baseline(hand_global, 1)),
         "Unobserved missing-cause group uses global fallback")
 
+  # A made-up Step 02 output with one cause group plus the missing and unseen groups.
   synthetic_data <- prepared
   synthetic_data$audit$retrospective_cause <- TRUE
   synthetic_data$preprocessing$archived_context$categorical_levels$cause_group <- c("A", "__MISSING__", "__UNSEEN__")
@@ -87,6 +90,7 @@ validate_baselines <- function(prepared, global_fit, cause_fit, predictions, eva
     length(unique(column_values)) == 1
   })), "Global predictions constant across validation observations")
 
+  # The baselines also refit on the two forward folds.
   for (last_training_year in c(2021L, 2022L)) {
     fold_data <- prepare_data(train_years = 2011:last_training_year, validation_years = last_training_year + 1L,
                               include_retrospective_cause = TRUE)

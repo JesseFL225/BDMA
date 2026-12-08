@@ -1,7 +1,10 @@
-##### Step 16: report inputs, every table and figure the Part B report needs #####
+##### Step 16: report inputs, tables and figures from the saved step results #####
 # Turns the saved results of Steps 01 to 13 and of the frozen 2025 test
-# (Step 09) into report-ready tables and figures, in the order of the report
-# sections. A reader can run it to reproduce every number in them.
+# (Step 09) into tables and figures, in the order of the report sections.
+# Three of its figures are in the report: fig5 = Figure 2, fig3 = Figure C1
+# and fig4 = Figure D1; full_analysis.R makes the other report tables and
+# figures. The figure and table numbers below are this step's own.
+# A reader can run it to reproduce every number in them.
 #
 # What this script does not do:
 #   - It fits no model and changes no model choice.
@@ -64,8 +67,8 @@ format_percent <- function(proportion, digits = 1) {
 }
 
 # Save a table as a CSV file in the output folder.
-save_table <- function(table, file_name) {
-  write.csv(table, file.path(output_folder, file_name), row.names = FALSE)
+save_table <- function(output_table, file_name) {
+  write.csv(output_table, file.path(output_folder, file_name), row.names = FALSE)
   return(invisible(NULL))
 }
 
@@ -114,8 +117,10 @@ clean <- read.csv("data/disruptions_2011_2025_clean.csv", stringsAsFactors = FAL
 duration <- clean$duration_minutes
 add_check("Clean data has 44,248 rows", nrow(clean) == 44248)
 
-# Figure 1: duration distribution in 10-minute bins (the target classes)
-# Shown up to 300 minutes; the long tail is summarised in the subtitle.
+# Figure 1: duration distribution in 10-minute bins, shown up to 300 minutes;
+# the long tail is summarised in the subtitle. hist() closes the bins on the
+# right, (0, 10], (10, 20], ..., so they differ slightly from the target
+# classes [0, 10), [10, 20), ... (the report's Figure 1 uses the classes).
 open_figure("fig1_duration_distribution.png")
 par(mar = c(4.2, 5.2, 3.6, 1), mgp = c(3.4, 0.6, 0))
 bin_breaks <- seq(0, 300, by = 10)

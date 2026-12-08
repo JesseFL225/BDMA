@@ -4,7 +4,7 @@
 # may only use disruptions that started before it, and durations only of
 # disruptions that had already ENDED before it started. The input must not
 # contain 2025 outcomes.
-# Sourced by validate_history.R and run_history_regression.R.
+# Sourced by validate_history.R, which run_history_regression.R sources.
 
 source("moddeling/02_voorbereiding/prepare_data.R")
 
