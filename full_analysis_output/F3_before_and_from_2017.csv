@@ -1,0 +1,3 @@
+"period","raw_records","removed_by_duration_check","clean_disruptions","kept_pct","median_minutes","share_over_60_min_pct","infrastructure_pct","rolling_stock_pct","stations_missing_pct"
+"2011-2016",14694,11031,1715,11.7,118,70.6,38.6,16.9,100
+"2017-2025",47846,0,42533,88.9,49,44.1,24.4,42.7,0

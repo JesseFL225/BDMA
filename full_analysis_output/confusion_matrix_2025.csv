@@ -1,0 +1,9 @@
+"model","actual_band","predicted 0-30 min","predicted 30-60 min","predicted 60-120 min","predicted 120+ min","correct_in_row_pct"
+"Survival (2017-2023)","0-30 min",1958,0,0,43,97.9
+"Survival (2017-2023)","30-60 min",1337,0,0,32,0
+"Survival (2017-2023)","60-120 min",1034,0,0,48,0
+"Survival (2017-2023)","120+ min",1312,0,0,184,12.3
+"Random forest (2011-2023)","0-30 min",1697,0,0,304,84.8
+"Random forest (2011-2023)","30-60 min",1126,0,0,243,0
+"Random forest (2011-2023)","60-120 min",604,0,0,478,0
+"Random forest (2011-2023)","120+ min",302,0,0,1194,79.8

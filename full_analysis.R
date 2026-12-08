@@ -352,7 +352,7 @@ cat("Kept", nrow(clean_records), "of", n_records, "records\n")
 # =============================================================================
 # 2. DESCRIPTIVE ANALYSIS  (report Step 4 "Descriptive analysis", Appendix F)
 # =============================================================================
-# Produces report Figure 1, Tables F1 and F2 and Figures F1 and F2.
+# Produces report Figure 1, Tables F1 to F3 and Figures F1 to F3.
 print_section("2. Descriptive analysis")
 
 disruptions <- read.csv(CLEAN_DATA_PATH, na.strings = c("", "NA"))
@@ -482,8 +482,62 @@ table_F2 <- data.frame(
   row.names = NULL)
 stopifnot(sum(table_F2$clean_disruptions) == number_of_disruptions)
 save_table(table_F2, "F2_disruptions_per_year.csv")
-cat("Median before 2017:", median(duration[disruptions$start_year <= 2016]),
-    "min; from 2017:", median(duration[disruptions$start_year >= 2017]), "min\n")
+
+# Report Table F3 and Figure F3: before and from 2017. In 2017 the source changed
+# how disruptions are registered: NS announced them earlier, which added many
+# short ones, and before 2017 the reported duration was defined differently
+# (always shorter than end minus start). The duration check therefore removes
+# most 2011-2016 records, and the few that remain are mostly long infrastructure
+# disruptions without station information: a selection, not a typical sample.
+# This is why the time-only survival model is also trained on 2017-2023 (section 8).
+period_of <- function(years) ifelse(years <= 2016, "2011-2016", "2017-2025")
+table_F3 <- do.call(rbind, lapply(c("2011-2016", "2017-2025"), function(period) {
+  in_years <- period_of(yearly_retention$year) == period
+  kept <- disruptions[period_of(disruptions$start_year) == period, ]
+  raw_records <- sum(yearly_retention$raw_rows[in_years])
+  data.frame(period = period,
+             raw_records = raw_records,
+             removed_by_duration_check = sum(mismatch_by_year$removed_for_duration_mismatch[in_years]),
+             clean_disruptions = nrow(kept),
+             kept_pct = round(100 * nrow(kept) / raw_records, 1),
+             median_minutes = median(kept$duration_minutes),
+             share_over_60_min_pct = round(share_over_60(kept$duration_minutes), 1),
+             infrastructure_pct = round(mean(kept$cause_group == "infrastructure") * 100, 1),
+             rolling_stock_pct = round(mean(kept$cause_group == "rolling stock") * 100, 1),
+             stations_missing_pct = round(mean(kept$stations_missing) * 100, 1))
+}))
+stopifnot(sum(table_F3$clean_disruptions) == number_of_disruptions,
+          sum(table_F3$raw_records) == sum(yearly_retention$raw_rows))
+save_table(table_F3, "F3_before_and_from_2017.csv")
+print(table_F3, row.names = FALSE)
+
+# Figure F3: (A) what happens to the raw records of each year, (B) the median
+# duration of the disruptions that are kept. Dashed line = the 2017 change.
+removed_by_duration_check <- mismatch_by_year$removed_for_duration_mismatch
+record_counts <- rbind(kept = yearly_retention$clean_rows,
+                       duration_check = removed_by_duration_check,
+                       other_rules = yearly_retention$removed_rows - removed_by_duration_check)
+png(file.path(OUTPUT_DIR, "figure_F3_before_and_from_2017.png"),
+    width = 2600, height = 1000, res = 300, pointsize = 10)
+par(mfrow = c(1, 2), mar = c(4, 4.6, 2.6, 0.6), las = 1)
+bar_positions <- barplot(record_counts, names.arg = yearly_retention$year, las = 2,
+                         col = c("steelblue", "darkorange", "grey80"), border = "white",
+                         ylim = c(0, 8000), main = "A. Raw records per year", ylab = "")
+title(ylab = "Records", line = 3.4)
+break_position <- mean(bar_positions[yearly_retention$year %in% c(2016, 2017)])
+segments(break_position, 0, break_position, 5000, lty = 2)   # stops below the legend
+legend("topleft", bty = "n", fill = c("steelblue", "darkorange", "grey80"), border = "white",
+       legend = c("kept", "removed: duration check", "removed: other rules"))
+bar_positions <- barplot(table_F2$median_minutes, names.arg = table_F2$year, las = 2,
+                         col = ifelse(table_F2$year <= 2016, "lightblue", "steelblue"),
+                         border = "white", ylim = c(0, 180),
+                         main = "B. Median duration of the kept disruptions", ylab = "")
+title(ylab = "Median duration (minutes)", line = 3.4)
+abline(v = break_position, lty = 2)
+text(x = bar_positions, y = table_F2$median_minutes + 7, labels = table_F2$median_minutes, cex = 0.7)
+text(x = break_position + 0.3, y = 172, adj = 0, cex = 0.8,
+     labels = "2017: registration change")
+invisible(dev.off())
 
 # 2.6 Report Figure 1: (A) the target, (B) duration by cause, (C) share over
 # 60 minutes by start hour.
@@ -1495,6 +1549,64 @@ legend("bottom", horiz = TRUE, bty = "n", cex = 0.72, pt.cex = 1.3, pt.lwd = 2, 
                   "Context: cause baseline", "Context: random forest"),
        pch = c(1, 21, 1, 21), col = c(colour_time_only, colour_time_only, colour_context, colour_context),
        pt.bg = c(NA, colour_time_only, NA, colour_context), text.col = colour_text)
+invisible(dev.off())
+
+# Report Figure E1: confusion matrix of the two frozen models on 2025.
+# A 102 x 102 matrix is unreadable, so each forecast is summed into the bands of
+# Table D1 (0-30, 30-60, 60-120, 120+ minutes) and the band with the highest
+# probability counts as the prediction. A coarser view to read the errors: not
+# the target, and not used for any choice.
+band_lower_minutes <- c(0L, THRESHOLDS_MINUTES)
+band_labels <- c("0-30 min", "30-60 min", "60-120 min", "120+ min")
+stopifnot(length(band_labels) == length(band_lower_minutes))
+class_band <- findInterval(duration_classes$lower_inclusive_minutes, band_lower_minutes)
+actual_band <- factor(findInterval(test_part$duration_minutes, band_lower_minutes),
+                      levels = seq_along(band_labels), labels = band_labels)
+confusion_keys <- c("survival_since_2017", "random_forest")
+confusion_matrices <- lapply(setNames(nm = confusion_keys), function(key) {
+  band_probabilities <- sapply(seq_along(band_labels), function(band) {
+    rowSums(test_probabilities[[key]][, class_band == band, drop = FALSE])
+  })
+  predicted_band <- factor(max.col(band_probabilities, ties.method = "first"),
+                           levels = seq_along(band_labels), labels = band_labels)
+  table(actual = actual_band, predicted = predicted_band)
+})
+confusion_table <- do.call(rbind, lapply(confusion_keys, function(key) {
+  counts <- confusion_matrices[[key]]
+  data.frame(model = test_display_names[[key]], actual_band = band_labels,
+             matrix(counts, nrow = length(band_labels),
+                    dimnames = list(NULL, paste("predicted", band_labels))),
+             correct_in_row_pct = round(100 * diag(counts) / rowSums(counts), 1),
+             check.names = FALSE)
+}))
+stopifnot(all(vapply(confusion_matrices, sum, numeric(1)) == length(test_part$ids)))
+save_table(confusion_table, "confusion_matrix_2025.csv")
+print(confusion_table, row.names = FALSE)
+
+open_figure("figure_E1_confusion_matrix_2025.png", width = 2000, height = 950)
+par(mfrow = c(1, 2), mar = c(4.2, 6.6, 3.4, 1))
+draw_confusion_panel <- function(counts, colour, title) {
+  row_share <- counts / rowSums(counts)   # share of each actual band
+  plot(NA, xlim = c(0.5, 4.5), ylim = c(4.5, 0.5), xaxs = "i", yaxs = "i", axes = FALSE,
+       xlab = "Predicted band (highest probability)", ylab = "", main = title)
+  for (actual in 1:4) for (predicted in 1:4) {
+    share <- row_share[actual, predicted]
+    rect(predicted - 0.5, actual - 0.5, predicted + 0.5, actual + 0.5,
+         col = adjustcolor(colour, alpha.f = share), border = "#fcfcfb", lwd = 2)
+    text(predicted, actual, sprintf("%d\n%.0f%%", counts[actual, predicted], 100 * share),
+         cex = 0.75, col = if (share > 0.5) "white" else colour_text)
+  }
+  axis(1, at = 1:4, labels = band_labels, tick = FALSE, cex.axis = 0.8)
+  axis(2, at = 1:4, labels = band_labels, tick = FALSE, cex.axis = 0.8)
+  title(ylab = "Actual band", line = 5)
+  mtext(sprintf("Band correct: %.1f%%. Percentages per row (actual band).",
+                100 * sum(diag(counts)) / sum(counts)),
+        side = 3, line = 0.2, adj = 0, cex = 0.7, col = colour_axis)
+}
+draw_confusion_panel(confusion_matrices$survival_since_2017, colour_time_only,
+                     "Time-only: survival (2017-2023)")
+draw_confusion_panel(confusion_matrices$random_forest, colour_context,
+                     "Context: random forest (2011-2023)")
 invisible(dev.off())
 
 # Final overview of the headline numbers quoted in the report.
